@@ -607,6 +607,7 @@
     color: var(--primary);
   }
 
+  /* Export Action Buttons */
   .export-bar {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -726,6 +727,7 @@
     transform: translateX(-50%) translateY(0);
   }
 
+  /* Yazdırma / PDF Görünümü */
   @media print {
     body {
       background: #fff !important;
@@ -763,6 +765,8 @@
     display: none;
   }
 </style>
+  <link rel="canonical" href="https://dogan08ay.github.io/nobet-puantaj/">
+  <meta property="og:url" content="https://dogan08ay.github.io/nobet-puantaj/">
 </head>
 <body>
 
@@ -780,6 +784,7 @@
 </div>
 
 <div class="container">
+  <!-- Yazdırma / PDF Başlığı (Sadece çıktı alınırken görünür) -->
   <div class="print-header-info" id="printHeaderInfo"></div>
 
   <div class="card">
@@ -937,6 +942,7 @@
       </tbody>
     </table>
 
+    <!-- Aylık Puantaj Dışa Aktarma Butonları -->
     <div class="export-bar">
       <button type="button" class="btn-export btn-excel" id="btnExportExcel">
         📥 Excel (.xls) İndir
@@ -951,6 +957,10 @@
   </div>
 </div>
 
+<div style="text-align:center; font-size:0.72rem; color:#64748b; margin-top:8px;">Canlı Bağlantı: <a href="https://dogan08ay.github.io/nobet-puantaj/" style="color:#1d4ed8; font-weight:700; text-decoration:none;">https://dogan08ay.github.io/nobet-puantaj/</a></div>
+</div>
+
+<!-- Takvim Gün Düzenleme Modalı -->
 <div class="modal-backdrop" id="dayModal">
   <div class="modal-sheet">
     <div class="modal-title">
@@ -965,6 +975,7 @@
   </div>
 </div>
 
+<!-- Ana Ekran / Uygulama Rehberi Modalı -->
 <div class="modal-backdrop" id="installModal">
   <div class="modal-sheet">
     <div class="modal-title">
@@ -1501,6 +1512,7 @@
     document.getElementById("tblTotalHours").textContent = `${s.totalHours} Saat`;
   }
 
+  // AYLIK PUANTAJ EXCEL (.xls) İNDİRME
   function exportMonthlyExcel() {
     const dates = getPeriodDates();
     const s = computePeriodSummary(dates);
@@ -1601,7 +1613,7 @@
     const safeMonth = MONTHS_TR[monthIdx].toLowerCase().replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c").replace(/ı/g,"i");
     const fileName = `puantaj_${safeMonth}_${year}.xls`;
 
-    const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const blob = new Blob(["﻿", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -1613,6 +1625,7 @@
     showToast(`📥 ${fileName} indirildi`);
   }
 
+  // PDF / YAZDIRMA ÇIKTISI
   function exportMonthlyPrint() {
     const pName = (state.personName || "Personel").trim();
     const periodText = getPeriodLabelText();
@@ -1625,6 +1638,7 @@
     window.print();
   }
 
+  // WHATSAPP / METİN OLARAK PAYLAŞ VEYA KOPYALA
   function shareMonthlySummary() {
     const dates = getPeriodDates();
     const s = computePeriodSummary(dates);
@@ -1656,7 +1670,8 @@
       }
     });
 
-    const text = lines.join("\n");
+    const text = lines.join("
+");
 
     if (navigator.share) {
       navigator.share({
@@ -1829,6 +1844,7 @@
       showToast("Döngü ve vardiya kayıtları sıfırlandı");
     });
 
+    // Dışa Aktarma Butonları
     document.getElementById("btnExportExcel").addEventListener("click", exportMonthlyExcel);
     document.getElementById("btnExportPrint").addEventListener("click", exportMonthlyPrint);
     document.getElementById("btnShareSummary").addEventListener("click", shareMonthlySummary);
