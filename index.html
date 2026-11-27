@@ -1253,12 +1253,14 @@
     renderAll();
   }
 
-  function calcDayMetrics(shiftCode, hol) {
+  function calcDayMetrics(shiftCode, hol, date) {
     let worked = false;
     let totalHours = 0;
     let nightHours = 0;
     let meals = 0;
     let road = 0;
+    const dow = date ? date.getDay() : 1;
+    const isWeekday = dow >= 1 && dow <= 5;
 
     if (state.system === "12") {
       if (shiftCode === "08-20") {
@@ -1272,7 +1274,11 @@
       }
       if (worked) {
         road = 1;
-        meals = state.meal === "yes" ? 2 : 0;
+        if (state.meal === "yes") {
+          meals = 2;
+        } else {
+          meals = (shiftCode === "08-20" && isWeekday) ? 1 : 2;
+        }
       }
     } else {
       if (shiftCode === "08-16") {
@@ -1317,7 +1323,7 @@
     dates.forEach(date => {
       const shiftCode = getShiftForDate(date);
       const hol = isHoliday(date);
-      const m = calcDayMetrics(shiftCode, hol);
+      const m = calcDayMetrics(shiftCode, hol, date);
 
       if (m.worked) totalDays++;
       totalHours += m.totalHours;
@@ -1459,7 +1465,7 @@
       });
       tdHol.appendChild(chk);
 
-      const m = calcDayMetrics(shiftCode, hol);
+      const m = calcDayMetrics(shiftCode, hol, date);
       const tdMetric = document.createElement("td");
       tdMetric.className = "center";
       if (m.worked) {
@@ -1522,7 +1528,7 @@
       const hol = isHoliday(date);
       const holInfo = getDefaultHolidayInfo(date);
       const shiftCode = getShiftForDate(date);
-      const m = calcDayMetrics(shiftCode, hol);
+      const m = calcDayMetrics(shiftCode, hol, date);
 
       let bg = "#ffffff";
       if (hol) bg = "#fee2e2";
