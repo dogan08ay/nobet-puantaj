@@ -38,13 +38,14 @@ jobs:
 
       - name: Fix Duplicate Kotlin Stdlib Classes
         run: |
-          cat << 'EOF' >> android/app/build.gradle
-
-configurations.all {
-    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
-    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
-}
-EOF
+          python3 -c '
+          p = "android/app/build.gradle"
+          with open(p, "r", encoding="utf-8") as f:
+              s = f.read()
+          extra = "\nconfigurations.all {\n    exclude group: '\''org.jetbrains.kotlin'\'', module: '\''kotlin-stdlib-jdk7'\''\n    exclude group: '\''org.jetbrains.kotlin'\'', module: '\''kotlin-stdlib-jdk8'\''\n}\n"
+          with open(p, "w", encoding="utf-8") as f:
+              f.write(s + extra)
+          '
 
       - name: Build APK
         working-directory: android
