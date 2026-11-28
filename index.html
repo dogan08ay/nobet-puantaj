@@ -39,7 +39,7 @@
   body {
     background: radial-gradient(circle at top, #e2e8f0 0%, var(--bg) 55%);
     color: var(--text);
-    padding-bottom: 72px;
+    padding-bottom: 76px;
     min-height: 100vh;
   }
 
@@ -106,6 +106,16 @@
     transform: scale(0.95);
   }
 
+  .btn-hdr.btn-save-hdr {
+    background: rgba(16, 185, 129, 0.25);
+    border-color: rgba(110, 231, 183, 0.45);
+    color: #ecfdf5;
+  }
+
+  .btn-hdr.btn-save-hdr:hover {
+    background: rgba(16, 185, 129, 0.38);
+  }
+
   .btn-hdr.btn-reset-hdr {
     background: rgba(239, 68, 68, 0.2);
     border-color: rgba(252, 165, 165, 0.35);
@@ -169,7 +179,7 @@
     width: 100%;
   }
 
-  select, input[type="text"] {
+  select, input[type="text"], textarea {
     width: 100%;
     min-width: 0;
     min-height: 40px;
@@ -184,17 +194,7 @@
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
   }
 
-  select.month-select {
-    padding-left: 10px;
-    padding-right: 10px;
-  }
-
-  select.year-select {
-    padding-left: 9px;
-    padding-right: 9px;
-  }
-
-  select:focus, input[type="text"]:focus {
+  select:focus, input[type="text"]:focus, textarea:focus {
     border-color: var(--primary);
     background-color: #ffffff;
     box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
@@ -256,7 +256,15 @@
     margin-top: 12px;
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 8px;
+  }
+
+  .cycle-banner-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
   .cycle-status-pill {
@@ -267,7 +275,28 @@
     font-size: 0.72rem;
     padding: 4px 10px;
     border-radius: 8px;
-    align-self: flex-start;
+  }
+
+  .btn-inline-save {
+    min-height: 34px;
+    padding: 6px 12px;
+    border-radius: 9px;
+    border: 1px solid #10b981;
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: #ffffff;
+    font-size: 0.74rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(5, 150, 105, 0.22);
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+
+  .btn-inline-save:hover {
+    filter: brightness(1.05);
+  }
+
+  .btn-inline-save:active {
+    transform: scale(0.96);
   }
 
   .view-switcher {
@@ -285,8 +314,8 @@
     min-height: 42px;
     border: none;
     background: transparent;
-    padding: 9px 12px;
-    font-size: 0.84rem;
+    padding: 9px 10px;
+    font-size: 0.82rem;
     font-weight: 800;
     color: #334155;
     border-radius: 11px;
@@ -294,7 +323,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 5px;
     transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   }
 
@@ -311,6 +340,18 @@
     background: linear-gradient(135deg, #1d4ed8, #2563eb);
     color: #ffffff;
     box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
+  }
+
+  .archive-badge-count {
+    background: rgba(255, 255, 255, 0.22);
+    padding: 1px 6px;
+    border-radius: 99px;
+    font-size: 0.7rem;
+  }
+
+  .view-btn:not(.active) .archive-badge-count {
+    background: #cbd5e1;
+    color: #0f172a;
   }
 
   .summary-grid {
@@ -732,6 +773,116 @@
     font-weight: 600;
   }
 
+  .archive-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .archive-item {
+    border: 1px solid var(--border);
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+
+  .archive-item-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .archive-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+  }
+
+  .archive-meta {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .archive-stats-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+
+  .archive-pill {
+    background: #eff6ff;
+    color: #1e3a8a;
+    border: 1px solid #bfdbfe;
+    padding: 3px 8px;
+    border-radius: 7px;
+  }
+
+  .archive-actions {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .btn-arc {
+    min-height: 36px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+  }
+
+  .btn-arc:active {
+    transform: scale(0.96);
+  }
+
+  .btn-arc-load {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #ffffff;
+  }
+
+  .btn-arc-xls {
+    background: #ecfdf5;
+    border-color: #6ee7b7;
+    color: #065f46;
+  }
+
+  .btn-arc-del {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+    margin-left: auto;
+  }
+
+  .backup-box {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+
+  .backup-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+    margin-top: 8px;
+  }
+
   .footer-table {
     margin-top: 14px;
   }
@@ -782,6 +933,12 @@
     transform: scale(0.97);
   }
 
+  .btn-save-month {
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: #ffffff;
+    box-shadow: 0 5px 14px rgba(5, 150, 105, 0.28);
+  }
+
   .btn-excel {
     background: linear-gradient(135deg, #15803d, #16a34a);
     color: #ffffff;
@@ -795,10 +952,21 @@
   }
 
   .btn-share {
-    grid-column: span 2;
     background: linear-gradient(135deg, #0f172a, #1e293b);
     color: #ffffff;
     box-shadow: 0 5px 14px rgba(15, 23, 42, 0.24);
+  }
+
+  .btn-backup {
+    background: linear-gradient(135deg, #4338ca, #4f46e5);
+    color: #ffffff;
+    box-shadow: 0 5px 14px rgba(67, 56, 202, 0.25);
+  }
+
+  .btn-restore {
+    background: linear-gradient(135deg, #b45309, #d97706);
+    color: #ffffff;
+    box-shadow: 0 5px 14px rgba(180, 83, 9, 0.25);
   }
 
   .modal-backdrop {
@@ -819,11 +987,13 @@
   .modal-sheet {
     background: #fff;
     width: 100%;
-    max-width: 500px;
+    max-width: 520px;
     border-top-left-radius: 24px;
     border-top-right-radius: 24px;
     padding: 20px 16px 28px;
     box-shadow: 0 -8px 28px rgba(0,0,0,0.22);
+    max-height: 88vh;
+    overflow-y: auto;
   }
 
   .modal-title {
@@ -915,7 +1085,7 @@
       background: #fff !important;
       padding: 0 !important;
     }
-    .app-header, .card:first-of-type, .view-switcher, .export-bar, .btn-hdr, .modal-backdrop, .toast {
+    .app-header, .card:first-of-type, .view-switcher, .export-bar, .btn-hdr, .modal-backdrop, .toast, #archiveView {
       display: none !important;
     }
     .container {
@@ -956,6 +1126,7 @@
   <div class="header-top">
     <div class="app-title">📅 Nöbet & Puantaj</div>
     <div class="header-actions">
+      <button type="button" class="btn-hdr btn-save-hdr" id="btnSaveArchiveHdr">💾 Ayı Kaydet</button>
       <button type="button" class="btn-hdr" id="btnInstallGuide">📲 Ana Ekran</button>
       <button type="button" class="btn-hdr" id="btnCopyCode">📋 Kodu Kopyala</button>
       <button type="button" class="btn-hdr" id="btnDownloadHtml">💾 HTML İndir</button>
@@ -963,7 +1134,7 @@
     </div>
   </div>
   <div style="font-size: 0.76rem; opacity: 0.92;">
-    12 Saat & 8 Saat Vardiya • Resmi Tatil Geçişleri • Aylık Dışa Aktarma
+    12 Saat & 8 Saat Vardiya • Oto-Arşiv • JSON Yedekleme & Geri Yükleme
   </div>
 </div>
 
@@ -1019,15 +1190,34 @@
       </div>
     </div>
 
+    <div class="control-row">
+      <div class="control-group">
+        <label class="control-label">Ay Geçişinde Oto-Arşiv</label>
+        <div class="segmented" id="autoArchiveSeg">
+          <button type="button" class="seg-btn active" data-val="on">🗄️ Açık</button>
+          <button type="button" class="seg-btn" data-val="off">⏸️ Kapalı</button>
+        </div>
+      </div>
+      <div class="control-group" style="justify-content:flex-end;">
+        <button type="button" class="btn-export btn-save-month" id="btnSaveArchiveQuick" style="min-height:44px;">
+          💾 Seçili Ayı Şimdi Arşive Kaydet
+        </button>
+      </div>
+    </div>
+
     <div class="cycle-banner" id="autoHint">
       <div id="autoHintText"></div>
-      <div class="cycle-status-pill" id="cycleAnchorInfo">Aktif Referans Döngü: Henüz ayarlanmadı</div>
+      <div class="cycle-banner-footer">
+        <div class="cycle-status-pill" id="cycleAnchorInfo">Aktif Referans Döngü: Henüz ayarlanmadı</div>
+        <button type="button" class="btn-inline-save" id="btnSaveArchiveBanner">💾 Bu Ayı Arşive Kaydet</button>
+      </div>
     </div>
   </div>
 
   <div class="view-switcher">
-    <button type="button" class="view-btn active" id="btnViewCal">🗓️ Aylık Nöbet Takvimi</button>
-    <button type="button" class="view-btn" id="btnViewList">📋 Günlük Puantaj Listesi</button>
+    <button type="button" class="view-btn active" id="btnViewCal">🗓️ Takvim</button>
+    <button type="button" class="view-btn" id="btnViewList">📋 Liste</button>
+    <button type="button" class="view-btn" id="btnViewArchive">🗄️ Arşiv <span class="archive-badge-count" id="archiveCountBadge">0</span></button>
   </div>
 
   <div class="summary-grid">
@@ -1061,7 +1251,7 @@
     </div>
   </div>
 
-  <div class="legend">
+  <div class="legend" id="legendBar">
     <div class="legend-item"><span class="dot" style="background:#0284c7;"></span>Gündüz</div>
     <div class="legend-item"><span class="dot" style="background:#f97316;"></span>Akşam (16-24)</div>
     <div class="legend-item"><span class="dot" style="background:#5b21b6;"></span>Gece</div>
@@ -1090,6 +1280,17 @@
       </thead>
       <tbody id="scheduleBody"></tbody>
     </table>
+  </div>
+
+  <div class="card" id="archiveView" style="display:none;">
+    <div class="cal-header-title">
+      <span>🗄️ Kaydedilmiş Aylar Arşivi</span>
+      <button type="button" class="btn-inline-save" id="btnSaveArchiveTab">+ Seçili Ayı Kaydet</button>
+    </div>
+    <div style="font-size:0.76rem; color:var(--text-muted); margin-bottom:10px; line-height:1.4;">
+      Ay değiştirdiğinizde ayrıldığınız ay otomatik olarak arşive kaydedilir (Oto-Arşiv açıksa). İstediğiniz ayı tek dokunuşla açabilir veya Excel indirebilirsiniz.
+    </div>
+    <div class="archive-list" id="archiveListContainer"></div>
   </div>
 
   <div class="card footer-table">
@@ -1130,6 +1331,9 @@
     </table>
 
     <div class="export-bar">
+      <button type="button" class="btn-export btn-save-month" id="btnSaveMonthFooter">
+        💾 Ayı Arşive Kaydet
+      </button>
       <button type="button" class="btn-export btn-excel" id="btnExportExcel">
         📥 Excel (.xls) İndir
       </button>
@@ -1137,8 +1341,26 @@
         🖨️ PDF / Yazdır
       </button>
       <button type="button" class="btn-export btn-share" id="btnShareSummary">
-        📤 Aylık Puantaj Özetini Paylaş / Kopyala
+        📤 Özeti Paylaş / Kopyala
       </button>
+    </div>
+
+    <div class="backup-box">
+      <div style="font-weight: 800; font-size: 0.86rem; color: var(--primary-dark);">
+        🛡️ Güncelleme Koruması: Yedekleme & Geri Yükleme
+      </div>
+      <div style="font-size: 0.73rem; color: var(--text-muted); margin-top: 2px;">
+        Uygulama güncellemesi veya tarayıcı temizliği öncesi JSON yedeği alın; istediğiniz zaman geri yükleyin.
+      </div>
+      <div class="backup-grid">
+        <button type="button" class="btn-export btn-backup" id="btnExportBackup">
+          📤 Yedek İndir (.json)
+        </button>
+        <button type="button" class="btn-export btn-restore" id="btnOpenRestoreModal">
+          📥 Yedekten Geri Yükle
+        </button>
+      </div>
+      <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none;">
     </div>
   </div>
 
@@ -1161,6 +1383,25 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="restoreModal">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span>📥 Yedekten Geri Yükle</span>
+      <button type="button" class="btn-modal-close" id="closeRestoreBtn">Kapat</button>
+    </div>
+    <div style="font-size:0.82rem; color:#334155; line-height:1.45; display:flex; flex-direction:column; gap:10px;">
+      <button type="button" class="btn-export btn-restore" id="btnPickBackupFile" style="width:100%;">
+        📂 Bilgisayar / Telefondan .json Yedek Dosyası Seç
+      </button>
+      <div style="text-align:center; font-size:0.72rem; font-weight:800; color:var(--text-muted);">VEYA YEDEK JSON METNİNİ YAPIŞTIRIN</div>
+      <textarea id="restoreJsonTextarea" rows="5" placeholder='{"version":4,"personName":...}' style="font-family:monospace; font-size:0.74rem; font-weight:600;"></textarea>
+      <button type="button" class="btn-export btn-backup" id="btnApplyPastedBackup" style="width:100%;">
+        ✅ Yapıştırılan Yedeği Geri Yükle
+      </button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="installModal">
   <div class="modal-sheet">
     <div class="modal-title">
@@ -1171,7 +1412,7 @@
       <div><b>Android (Chrome):</b> Dosyayı açtıktan sonra sağ üstteki <b>⋮ (üç nokta)</b> menüsünden <b>"Ana ekrana ekle"</b> veya <b>"Uygulamayı yükle"</b> seçeneğine dokunun.</div>
       <div><b>iPhone (Safari):</b> Alt veya üst menüdeki <b>Paylaş (kare + yukarı ok)</b> simgesine dokunup <b>"Ana Ekrana Ekle"</b> seçeneğini seçin.</div>
       <div style="background:#f1f5f9; padding:10px; border-radius:10px; font-size:0.8rem;">
-        ✅ Tüm nöbet döngünüz, sonraki aylar ve puantaj verileriniz telefonunuzda tarayıcı hafızasında saklanır.
+        ✅ Tüm nöbet döngünüz, kaydedilmiş aylarınız ve puantaj verileriniz telefonunuzda tarayıcı hafızasında saklanır.
       </div>
     </div>
   </div>
@@ -1181,6 +1422,9 @@
 
 <script>
 (function() {
+  const STORAGE_KEY_V4 = "nobet_puantaj_v4";
+  const STORAGE_KEY_V3 = "nobet_puantaj_v3";
+
   const MONTHS_TR = [
     "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
     "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
@@ -1210,33 +1454,47 @@
   };
 
   let state = {
+    version: 4,
     period: "1-30",
     system: "12",
     meal: "yes",
     autoMode: "auto",
+    autoArchive: "on",
     viewMode: "calendar",
     personName: "",
     cycleAnchorDate: null,
     cycleAnchorPos: 0,
     cycle8Shift: null,
     manualOverrides: {},
-    holidays: {}
+    holidays: {},
+    archives: []
   };
 
   let activeModalIndex = null;
+  let currentViewedContext = null;
 
   function loadState() {
     try {
-      const saved = localStorage.getItem("nobet_puantaj_v3");
-      if (saved) {
-        state = { ...state, ...JSON.parse(saved) };
+      const savedV4 = localStorage.getItem(STORAGE_KEY_V4);
+      if (savedV4) {
+        state = { ...state, ...JSON.parse(savedV4) };
+        if (!Array.isArray(state.archives)) state.archives = [];
+        if (!state.autoArchive) state.autoArchive = "on";
+        return;
+      }
+      const savedV3 = localStorage.getItem(STORAGE_KEY_V3);
+      if (savedV3) {
+        state = { ...state, ...JSON.parse(savedV3), version: 4, autoArchive: "on" };
+        if (!Array.isArray(state.archives)) state.archives = [];
+        saveState();
       }
     } catch (e) {}
   }
 
   function saveState() {
     try {
-      localStorage.setItem("nobet_puantaj_v3", JSON.stringify(state));
+      state.version = 4;
+      localStorage.setItem(STORAGE_KEY_V4, JSON.stringify(state));
     } catch (e) {}
   }
 
@@ -1286,13 +1544,16 @@
           : "3'lü (8 saat) vardiyada <b>Yemek Verilmiyor</b> seçildiğinde her çalışma günü <b>1 gün</b> yemek parası hesaplanır.");
 
     const holidayRule = " Ayrıca <b>20-08</b> vardiyasında ertesi gün (00:00–08:00) resmi tatile denk gelirse <b>8 saat</b> resmi tatil verisi eklenir.";
+    const archRule = state.autoArchive === "on"
+      ? " Ay değiştirdiğinizde ayrıldığınız ay <b>otomatik arşive kaydedilir</b>."
+      : " Ay geçişinde otomatik arşiv <b>kapalı</b>.";
 
     if (state.autoMode === "manual") {
-      hintText.innerHTML = `✍️ <b>Manuel Mod:</b> Seçtiğiniz vardiya yalnızca o güne işlenir. İzin/rapor sildiğinizde döngüdeki sıradaki vardiyaya dönebilirsiniz. ${mealRule}${holidayRule}`;
+      hintText.innerHTML = `✍️ <b>Manuel Mod:</b> Seçtiğiniz vardiya yalnızca o güne işlenir. İzin/rapor sildiğinizde döngüdeki sıradaki vardiyaya dönebilirsiniz. ${mealRule}${holidayRule}${archRule}`;
     } else if (state.system === "12") {
-      hintText.innerHTML = `⚡ <b>Sürekli 12 Saat Döngüsü:</b> Bir güne <b>08-20</b> veya <b>20-08</b> girdiğinizde; <i>08-20 → 20-08 → İzin → İzin</i> sıralaması tüm aylara yayılır. Rapor/izin girip sildiğinizde o güne sıralamadaki vardiya geri gelir. ${mealRule}${holidayRule}`;
+      hintText.innerHTML = `⚡ <b>Sürekli 12 Saat Döngüsü:</b> Bir güne <b>08-20</b> veya <b>20-08</b> girdiğinizde; <i>08-20 → 20-08 → İzin → İzin</i> sıralaması tüm aylara yayılır. Rapor/izin girip sildiğinizde o güne sıralamadaki vardiya geri gelir. ${mealRule}${holidayRule}${archRule}`;
     } else {
-      hintText.innerHTML = `⚡ <b>8 Saat Vardiya Döngüsü:</b> Seçtiğiniz vardiyayı hafta içi günlere uygular; rapor/izin silindiğinde döngü sırası devam eder. ${mealRule}${holidayRule}`;
+      hintText.innerHTML = `⚡ <b>8 Saat Vardiya Döngüsü:</b> Seçtiğiniz vardiyayı hafta içi günlere uygular; rapor/izin silindiğinde döngü sırası devam eder. ${mealRule}${holidayRule}${archRule}`;
     }
 
     if (state.system === "12" && state.cycleAnchorDate) {
@@ -1328,12 +1589,13 @@
     });
   }
 
-  function getPeriodDates() {
-    const year = parseInt(document.getElementById("yearSelect").value, 10);
-    const month = parseInt(document.getElementById("monthSelect").value, 10);
+  function getPeriodDates(yearOverride, monthOverride, periodOverride) {
+    const year = typeof yearOverride === "number" ? yearOverride : parseInt(document.getElementById("yearSelect").value, 10);
+    const month = typeof monthOverride === "number" ? monthOverride : parseInt(document.getElementById("monthSelect").value, 10);
+    const period = periodOverride || state.period;
     const dates = [];
 
-    if (state.period === "1-30") {
+    if (period === "1-30") {
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       for (let d = 1; d <= daysInMonth; d++) {
         dates.push(new Date(year, month, d));
@@ -1350,10 +1612,11 @@
     return dates;
   }
 
-  function getPeriodLabelText() {
-    const year = parseInt(document.getElementById("yearSelect").value, 10);
-    const month = parseInt(document.getElementById("monthSelect").value, 10);
-    if (state.period === "1-30") {
+  function getPeriodLabelText(yearOverride, monthOverride, periodOverride) {
+    const year = typeof yearOverride === "number" ? yearOverride : parseInt(document.getElementById("yearSelect").value, 10);
+    const month = typeof monthOverride === "number" ? monthOverride : parseInt(document.getElementById("monthSelect").value, 10);
+    const period = periodOverride || state.period;
+    if (period === "1-30") {
       return `${MONTHS_TR[month]} ${year} (1 - ${new Date(year, month + 1, 0).getDate()} ${MONTHS_TR[month]})`;
     } else {
       const nextMonth = (month + 1) % 12;
@@ -1613,6 +1876,267 @@
     };
   }
 
+  function saveSpecificPeriodToArchive(year, month, period, silentToast) {
+    const dates = getPeriodDates(year, month, period);
+    const summary = computePeriodSummary(dates);
+    const archiveKey = `${year}-${String(month + 1).padStart(2, "0")}_${period}`;
+
+    const dayShiftsMap = {};
+    const periodHolidaysMap = {};
+    dates.forEach(d => {
+      const k = formatDateKey(d);
+      dayShiftsMap[k] = getShiftForDate(d);
+      periodHolidaysMap[k] = isHoliday(d);
+    });
+
+    const entry = {
+      id: archiveKey,
+      year,
+      month,
+      period,
+      title: `${MONTHS_TR[month]} ${year}`,
+      periodLabel: getPeriodLabelText(year, month, period),
+      personName: (state.personName || "Personel").trim(),
+      system: state.system,
+      meal: state.meal,
+      autoMode: state.autoMode,
+      cycleAnchorDate: state.cycleAnchorDate,
+      cycleAnchorPos: state.cycleAnchorPos,
+      cycle8Shift: state.cycle8Shift,
+      dayShifts: dayShiftsMap,
+      periodHolidays: periodHolidaysMap,
+      summary,
+      savedAt: new Date().toISOString()
+    };
+
+    if (!Array.isArray(state.archives)) state.archives = [];
+    const existingIdx = state.archives.findIndex(a => a.id === archiveKey);
+    const isUpdate = existingIdx >= 0;
+    if (isUpdate) {
+      state.archives[existingIdx] = entry;
+    } else {
+      state.archives.unshift(entry);
+    }
+
+    state.archives.sort((a, b) => {
+      if (b.year !== a.year) return b.year - a.year;
+      if (b.month !== a.month) return b.month - a.month;
+      return a.period.localeCompare(b.period);
+    });
+
+    saveState();
+    renderArchive();
+    if (!silentToast) {
+      showToast(isUpdate ? `💾 ${entry.title} arşivi güncellendi` : `💾 ${entry.title} arşive kaydedildi`);
+    }
+    return entry;
+  }
+
+  function saveCurrentMonthToArchive() {
+    const year = parseInt(document.getElementById("yearSelect").value, 10);
+    const month = parseInt(document.getElementById("monthSelect").value, 10);
+    saveSpecificPeriodToArchive(year, month, state.period, false);
+  }
+
+  function handlePeriodSelectionChange() {
+    const newYear = parseInt(document.getElementById("yearSelect").value, 10);
+    const newMonth = parseInt(document.getElementById("monthSelect").value, 10);
+    const newPeriod = state.period;
+
+    if (
+      state.autoArchive === "on" &&
+      currentViewedContext &&
+      (currentViewedContext.year !== newYear ||
+       currentViewedContext.month !== newMonth ||
+       currentViewedContext.period !== newPeriod)
+    ) {
+      const prevEntry = saveSpecificPeriodToArchive(
+        currentViewedContext.year,
+        currentViewedContext.month,
+        currentViewedContext.period,
+        true
+      );
+      showToast(`🗄️ ${prevEntry.title} otomatik arşive kaydedildi`);
+    }
+
+    currentViewedContext = { year: newYear, month: newMonth, period: newPeriod };
+    renderAll();
+  }
+
+  function loadArchiveEntry(archiveId) {
+    const entry = (state.archives || []).find(a => a.id === archiveId);
+    if (!entry) return;
+
+    document.getElementById("monthSelect").value = entry.month;
+    document.getElementById("yearSelect").value = entry.year;
+    state.period = entry.period || "1-30";
+    state.system = entry.system || "12";
+    state.meal = entry.meal || "yes";
+    state.autoMode = entry.autoMode || "auto";
+    if (entry.personName) {
+      state.personName = entry.personName;
+      document.getElementById("personName").value = entry.personName;
+    }
+
+    if (entry.dayShifts) {
+      Object.keys(entry.dayShifts).forEach(k => {
+        state.manualOverrides[k] = entry.dayShifts[k];
+      });
+    }
+    if (entry.periodHolidays) {
+      Object.keys(entry.periodHolidays).forEach(k => {
+        state.holidays[k] = entry.periodHolidays[k];
+      });
+    }
+
+    currentViewedContext = { year: entry.year, month: entry.month, period: state.period };
+    syncSegmentedUI("periodSeg", state.period);
+    syncSegmentedUI("systemSeg", state.system);
+    syncSegmentedUI("mealSeg", state.meal);
+    syncSegmentedUI("autoSeg", state.autoMode);
+    updateAutoHint();
+    saveState();
+    setViewMode("calendar");
+    renderAll();
+    showToast(`📂 ${entry.title} arşiften yüklendi`);
+  }
+
+  function deleteArchiveEntry(archiveId) {
+    state.archives = (state.archives || []).filter(a => a.id !== archiveId);
+    saveState();
+    renderArchive();
+    showToast("🗑️ Arşiv kaydı silindi");
+  }
+
+  function renderArchive() {
+    const list = state.archives || [];
+    const badge = document.getElementById("archiveCountBadge");
+    if (badge) badge.textContent = list.length;
+
+    const container = document.getElementById("archiveListContainer");
+    if (!container) return;
+
+    if (list.length === 0) {
+      container.innerHTML = `
+        <div style="text-align:center; padding:20px 10px; color:var(--text-muted); font-size:0.84rem;">
+          Henüz kaydedilmiş ay bulunmuyor.<br>
+          <span style="font-size:0.76rem;">Ay değiştirdiğinizde (Oto-Arşiv açıksa) veya <b>"Ayı Arşive Kaydet"</b> butonuna bastığınızda kayıtlar burada görünür.</span>
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = "";
+    list.forEach(item => {
+      const s = item.summary || {};
+      const savedDate = item.savedAt ? new Date(item.savedAt) : null;
+      const savedStr = savedDate
+        ? `${String(savedDate.getDate()).padStart(2,"0")}.${String(savedDate.getMonth()+1).padStart(2,"0")}.${savedDate.getFullYear()} ${String(savedDate.getHours()).padStart(2,"0")}:${String(savedDate.getMinutes()).padStart(2,"0")}`
+        : "";
+
+      const div = document.createElement("div");
+      div.className = "archive-item";
+      div.innerHTML = `
+        <div class="archive-item-top">
+          <div>
+            <div class="archive-title">🗓️ ${item.title} <span style="font-size:0.74rem; color:var(--primary);">(${item.period})</span></div>
+            <div class="archive-meta">${item.personName || "Personel"} • ${item.system === "12" ? "12 Saat" : "8 Saat"} • Yemek: ${item.meal === "yes" ? "Veriliyor" : "Verilmiyor"}${savedStr ? ` • Kayıt: ${savedStr}` : ""}</div>
+          </div>
+        </div>
+        <div class="archive-stats-row">
+          <span class="archive-pill">Gün: ${s.totalDays ?? 0} (${s.dayShiftCount ?? 0} Gündüz / ${s.nightShiftCount ?? 0} Gece)</span>
+          <span class="archive-pill">Saat: ${s.totalHours ?? 0}s</span>
+          <span class="archive-pill">Yemek: ${s.totalMeals ?? 0}g</span>
+          <span class="archive-pill">R.Tatil: ${s.totalHolDays ?? 0}g (${s.totalHolHours ?? 0}s)</span>
+        </div>
+        <div class="archive-actions">
+          <button type="button" class="btn-arc btn-arc-load" data-load="${item.id}">📂 Aç / Yükle</button>
+          <button type="button" class="btn-arc btn-arc-xls" data-xls="${item.id}">📥 Excel</button>
+          <button type="button" class="btn-arc btn-arc-del" data-del="${item.id}">🗑️ Sil</button>
+        </div>
+      `;
+
+      div.querySelector("[data-load]").addEventListener("click", () => loadArchiveEntry(item.id));
+      div.querySelector("[data-xls]").addEventListener("click", () => {
+        loadArchiveEntry(item.id);
+        exportMonthlyExcel();
+      });
+      div.querySelector("[data-del]").addEventListener("click", () => deleteArchiveEntry(item.id));
+      container.appendChild(div);
+    });
+  }
+
+  function exportJsonBackup() {
+    saveState();
+    const payload = {
+      app: "nobet-puantaj",
+      version: 4,
+      exportedAt: new Date().toISOString(),
+      data: { ...state }
+    };
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const now = new Date();
+    const fileName = `nobet-puantaj-yedek-${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}.json`;
+    const blob = new Blob(["\ufeff", jsonStr], { type: "application/json;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`📤 ${fileName} indirildi`);
+  }
+
+  function restoreFromJsonText(rawText) {
+    try {
+      const parsed = JSON.parse(rawText.trim());
+      const incoming = parsed && parsed.data && typeof parsed.data === "object" ? parsed.data : parsed;
+      if (!incoming || typeof incoming !== "object") {
+        showToast("⚠️ Geçersiz yedek formatı");
+        return;
+      }
+
+      state = {
+        ...state,
+        period: incoming.period || state.period,
+        system: incoming.system || state.system,
+        meal: incoming.meal || state.meal,
+        autoMode: incoming.autoMode || state.autoMode,
+        autoArchive: incoming.autoArchive || state.autoArchive || "on",
+        viewMode: incoming.viewMode || "calendar",
+        personName: typeof incoming.personName === "string" ? incoming.personName : state.personName,
+        cycleAnchorDate: incoming.cycleAnchorDate ?? null,
+        cycleAnchorPos: typeof incoming.cycleAnchorPos === "number" ? incoming.cycleAnchorPos : 0,
+        cycle8Shift: incoming.cycle8Shift ?? null,
+        manualOverrides: incoming.manualOverrides && typeof incoming.manualOverrides === "object" ? incoming.manualOverrides : {},
+        holidays: incoming.holidays && typeof incoming.holidays === "object" ? incoming.holidays : {},
+        archives: Array.isArray(incoming.archives) ? incoming.archives : []
+      };
+
+      saveState();
+      document.getElementById("personName").value = state.personName || "";
+      syncSegmentedUI("periodSeg", state.period);
+      syncSegmentedUI("systemSeg", state.system);
+      syncSegmentedUI("mealSeg", state.meal);
+      syncSegmentedUI("autoSeg", state.autoMode);
+      syncSegmentedUI("autoArchiveSeg", state.autoArchive);
+      currentViewedContext = {
+        year: parseInt(document.getElementById("yearSelect").value, 10),
+        month: parseInt(document.getElementById("monthSelect").value, 10),
+        period: state.period
+      };
+      updateAutoHint();
+      renderAll();
+      document.getElementById("restoreModal").classList.remove("open");
+      document.getElementById("restoreJsonTextarea").value = "";
+      showToast("✅ Yedek başarıyla geri yüklendi!");
+    } catch (err) {
+      showToast("⚠️ JSON okunamadı, dosyayı kontrol edin");
+    }
+  }
+
   function renderCalendar(dates) {
     const grid = document.getElementById("calendarGrid");
     grid.innerHTML = "";
@@ -1777,6 +2301,7 @@
     const dates = getPeriodDates();
     renderCalendar(dates);
     renderList(dates);
+    renderArchive();
     recalculateTotals(dates);
   }
 
@@ -2025,20 +2550,20 @@
     saveState();
     const calView = document.getElementById("calendarView");
     const listView = document.getElementById("listView");
+    const archiveView = document.getElementById("archiveView");
+    const legendBar = document.getElementById("legendBar");
     const btnCal = document.getElementById("btnViewCal");
     const btnList = document.getElementById("btnViewList");
+    const btnArchive = document.getElementById("btnViewArchive");
 
-    if (mode === "calendar") {
-      calView.style.display = "block";
-      listView.style.display = "none";
-      btnCal.classList.add("active");
-      btnList.classList.remove("active");
-    } else {
-      calView.style.display = "none";
-      listView.style.display = "block";
-      btnCal.classList.remove("active");
-      btnList.classList.add("active");
-    }
+    btnCal.classList.toggle("active", mode === "calendar");
+    btnList.classList.toggle("active", mode === "list");
+    btnArchive.classList.toggle("active", mode === "archive");
+
+    calView.style.display = mode === "calendar" ? "block" : "none";
+    listView.style.display = mode === "list" ? "block" : "none";
+    archiveView.style.display = mode === "archive" ? "block" : "none";
+    legendBar.style.display = mode === "archive" ? "none" : "flex";
   }
 
   function downloadFullHtmlFile() {
@@ -2116,8 +2641,14 @@
       yearSel.appendChild(opt);
     }
 
-    monthSel.addEventListener("change", renderAll);
-    yearSel.addEventListener("change", renderAll);
+    currentViewedContext = {
+      year: parseInt(yearSel.value, 10),
+      month: parseInt(monthSel.value, 10),
+      period: state.period
+    };
+
+    monthSel.addEventListener("change", handlePeriodSelectionChange);
+    yearSel.addEventListener("change", handlePeriodSelectionChange);
 
     const nameInput = document.getElementById("personName");
     nameInput.value = state.personName || "";
@@ -2126,7 +2657,7 @@
       saveState();
     });
 
-    bindSegmented("periodSeg", "period", () => renderAll());
+    bindSegmented("periodSeg", "period", () => handlePeriodSelectionChange());
     bindSegmented("systemSeg", "system", () => {
       updateAutoHint();
       renderAll();
@@ -2139,16 +2670,31 @@
       updateAutoHint();
       renderAll();
     });
+    bindSegmented("autoArchiveSeg", "autoArchive", (val) => {
+      updateAutoHint();
+      showToast(val === "on" ? "🗄️ Ay geçişinde oto-arşiv açıldı" : "⏸️ Ay geçişinde oto-arşiv kapatıldı");
+    });
 
     syncSegmentedUI("periodSeg", state.period);
     syncSegmentedUI("systemSeg", state.system);
     syncSegmentedUI("mealSeg", state.meal);
     syncSegmentedUI("autoSeg", state.autoMode);
+    syncSegmentedUI("autoArchiveSeg", state.autoArchive);
     updateAutoHint();
 
     document.getElementById("btnViewCal").addEventListener("click", () => setViewMode("calendar"));
     document.getElementById("btnViewList").addEventListener("click", () => setViewMode("list"));
+    document.getElementById("btnViewArchive").addEventListener("click", () => {
+      renderArchive();
+      setViewMode("archive");
+    });
     setViewMode(state.viewMode || "calendar");
+
+    document.getElementById("btnSaveArchiveHdr").addEventListener("click", saveCurrentMonthToArchive);
+    document.getElementById("btnSaveArchiveQuick").addEventListener("click", saveCurrentMonthToArchive);
+    document.getElementById("btnSaveArchiveBanner").addEventListener("click", saveCurrentMonthToArchive);
+    document.getElementById("btnSaveArchiveTab").addEventListener("click", saveCurrentMonthToArchive);
+    document.getElementById("btnSaveMonthFooter").addEventListener("click", saveCurrentMonthToArchive);
 
     document.getElementById("closeModalBtn").addEventListener("click", closeDayModal);
     document.getElementById("dayModal").addEventListener("click", (e) => {
@@ -2168,6 +2714,33 @@
     });
     document.getElementById("installModal").addEventListener("click", (e) => {
       if (e.target.id === "installModal") document.getElementById("installModal").classList.remove("open");
+    });
+
+    document.getElementById("btnExportBackup").addEventListener("click", exportJsonBackup);
+    document.getElementById("btnOpenRestoreModal").addEventListener("click", () => {
+      document.getElementById("restoreModal").classList.add("open");
+    });
+    document.getElementById("closeRestoreBtn").addEventListener("click", () => {
+      document.getElementById("restoreModal").classList.remove("open");
+    });
+    document.getElementById("restoreModal").addEventListener("click", (e) => {
+      if (e.target.id === "restoreModal") document.getElementById("restoreModal").classList.remove("open");
+    });
+
+    const fileInput = document.getElementById("backupFileInput");
+    document.getElementById("btnPickBackupFile").addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => restoreFromJsonText(String(ev.target.result || ""));
+      reader.readAsText(file, "utf-8");
+      fileInput.value = "";
+    });
+
+    document.getElementById("btnApplyPastedBackup").addEventListener("click", () => {
+      const txt = document.getElementById("restoreJsonTextarea").value;
+      restoreFromJsonText(txt);
     });
 
     document.getElementById("modalHolCheck").addEventListener("change", (e) => {
