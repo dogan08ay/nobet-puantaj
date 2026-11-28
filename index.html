@@ -61,7 +61,6 @@
     align-items: center;
     margin-bottom: 6px;
     gap: 8px;
-    flex-wrap: wrap;
   }
 
   .app-title {
@@ -76,7 +75,6 @@
   .header-actions {
     display: flex;
     gap: 6px;
-    flex-wrap: wrap;
   }
 
   .btn-hdr {
@@ -828,6 +826,7 @@
     <div class="header-actions">
       <button type="button" class="btn-hdr" id="btnInstallGuide">📲 Ana Ekran</button>
       <button type="button" class="btn-hdr" id="btnCopyCode">📋 Kodu Kopyala</button>
+      <button type="button" class="btn-hdr" id="btnDownloadHtml">💾 HTML İndir</button>
       <button type="button" class="btn-hdr" id="btnReset">Döngüyü Sıfırla</button>
     </div>
   </div>
@@ -1140,13 +1139,11 @@
   function updateAutoHint() {
     const hintText = document.getElementById("autoHintText");
     const anchorInfo = document.getElementById("cycleAnchorInfo");
-    const mealRule = state.system === "12"
-      ? (state.meal === "yes"
-          ? "2'li (12 saat) vardiyada yemek için <b>çalışma günü × 2</b> uygulanır; yemek verildiği için hafta içine denk gelen <b>08-20</b> vardiyasından <b>1 gün</b> kesilir."
-          : "2'li (12 saat) vardiyada yemek için <b>çalışma günü × 2</b> uygulanır (yemek verilmiyor).")
-      : (state.meal === "yes"
-          ? "3'lü (8 saat) vardiyada yemek verildiği için <b>0 gün</b> yemek parası hesaplanır."
-          : "3'lü (8 saat) vardiyada yemek verilmediği için her vardiya <b>1 gün</b> yemek parası hesaplanır.");
+    const mealRule = state.meal === "yes"
+      ? "<b>Yemek Veriliyor</b> seçildiği için yemek günü <b>0 gün</b> hesaplanır."
+      : (state.system === "12"
+          ? "2'li (12 saat) vardiyada <b>Yemek Verilmiyor</b> seçildiğinde <b>çalışma günü × 2</b> uygulanır; hafta içine denk gelen her <b>08-20</b> vardiyası için yemek gününden <b>1 gün</b> kesilir."
+          : "3'lü (8 saat) vardiyada <b>Yemek Verilmiyor</b> seçildiği için her çalışma günü <b>1 gün</b> yemek parası hesaplanır.");
 
     if (state.autoMode === "manual") {
       hintText.innerHTML = `✍️ <b>Manuel Mod:</b> Seçtiğiniz vardiya yalnızca o güne işlenir. İzin/rapor sildiğinizde döngüdeki sıradaki vardiyaya dönebilirsiniz. ${mealRule}`;
@@ -1366,9 +1363,13 @@
       }
       if (worked) {
         road = 1;
-        meals = 2;
-        if (state.meal === "yes" && shiftCode === "08-20" && isWeekday) {
-          meals = meals - 1;
+        if (state.meal === "yes") {
+          meals = 0;
+        } else {
+          meals = 2;
+          if (shiftCode === "08-20" && isWeekday) {
+            meals = 1;
+          }
         }
       }
     } else {
@@ -1833,6 +1834,20 @@
     }
   }
 
+  function downloadFullHtmlFile() {
+    const fullCode = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    const blob = new Blob(["\ufeff", fullCode], { type: "text/html;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "nobet-puantaj.html";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("💾 nobet-puantaj.html indirildi!");
+  }
+
   function copyFullHtmlCode() {
     const fullCode = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1935,6 +1950,8 @@
 
     const copyCodeBtn = document.getElementById("btnCopyCode");
     if (copyCodeBtn) copyCodeBtn.addEventListener("click", copyFullHtmlCode);
+    const dlHtmlBtn = document.getElementById("btnDownloadHtml");
+    if (dlHtmlBtn) dlHtmlBtn.addEventListener("click", downloadFullHtmlFile);
 
     document.getElementById("btnInstallGuide").addEventListener("click", () => {
       document.getElementById("installModal").classList.add("open");
