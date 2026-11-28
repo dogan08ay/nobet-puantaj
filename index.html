@@ -39,7 +39,7 @@
   body {
     background: radial-gradient(circle at top, #e2e8f0 0%, var(--bg) 55%);
     color: var(--text);
-    padding-bottom: 64px;
+    padding-bottom: 72px;
     min-height: 100vh;
   }
 
@@ -59,8 +59,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
     gap: 8px;
+    flex-wrap: wrap;
   }
 
   .app-title {
@@ -75,27 +76,44 @@
   .header-actions {
     display: flex;
     gap: 6px;
+    flex-wrap: wrap;
   }
 
   .btn-hdr {
-    background: rgba(255,255,255,0.16);
-    backdrop-filter: blur(6px);
-    border: 1px solid rgba(255,255,255,0.25);
-    color: white;
-    padding: 6px 11px;
-    border-radius: 9px;
-    font-size: 0.74rem;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+    min-height: 36px;
+    padding: 7px 12px;
+    border-radius: 11px;
+    font-size: 0.75rem;
     font-weight: 700;
     cursor: pointer;
-    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
   }
 
   .btn-hdr:hover {
-    background: rgba(255,255,255,0.26);
+    background: rgba(255, 255, 255, 0.24);
+    border-color: rgba(255, 255, 255, 0.38);
   }
 
   .btn-hdr:active {
-    transform: scale(0.96);
+    transform: scale(0.95);
+  }
+
+  .btn-hdr.btn-reset-hdr {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(252, 165, 165, 0.35);
+    color: #fee2e2;
+  }
+
+  .btn-hdr.btn-reset-hdr:hover {
+    background: rgba(239, 68, 68, 0.34);
   }
 
   .container {
@@ -117,7 +135,7 @@
     display: grid;
     grid-template-columns: 1fr 1.15fr;
     gap: 10px;
-    margin-bottom: 11px;
+    margin-bottom: 12px;
   }
 
   .control-row:last-child {
@@ -154,8 +172,9 @@
   select, input[type="text"] {
     width: 100%;
     min-width: 0;
+    min-height: 40px;
     padding: 9px 11px;
-    border-radius: 11px;
+    border-radius: 12px;
     border: 1px solid #cbd5e1;
     background-color: #f8fafc;
     font-size: 0.86rem;
@@ -184,29 +203,45 @@
   .segmented {
     display: flex;
     background: #e2e8f0;
-    padding: 3px;
-    border-radius: 11px;
-    gap: 3px;
+    padding: 4px;
+    border-radius: 13px;
+    gap: 4px;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
   }
 
   .seg-btn {
     flex: 1;
+    min-height: 38px;
     border: none;
     background: transparent;
-    padding: 8px 6px;
-    font-size: 0.79rem;
+    padding: 8px 8px;
+    font-size: 0.8rem;
     font-weight: 700;
     color: #475569;
-    border-radius: 8.5px;
+    border-radius: 10px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     user-select: none;
+  }
+
+  .seg-btn:hover:not(.active) {
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.45);
+  }
+
+  .seg-btn:active {
+    transform: scale(0.96);
   }
 
   .seg-btn.active {
     background: #ffffff;
     color: var(--primary);
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+    font-weight: 800;
+    box-shadow: 0 2px 7px rgba(15, 23, 42, 0.12);
   }
 
   .cycle-banner {
@@ -218,7 +253,7 @@
     font-size: 0.77rem;
     color: #1e3a8a;
     line-height: 1.45;
-    margin-top: 10px;
+    margin-top: 12px;
     display: flex;
     flex-direction: column;
     gap: 7px;
@@ -230,8 +265,8 @@
     color: #1e40af;
     font-weight: 800;
     font-size: 0.72rem;
-    padding: 4px 9px;
-    border-radius: 7px;
+    padding: 4px 10px;
+    border-radius: 8px;
     align-self: flex-start;
   }
 
@@ -239,28 +274,43 @@
     display: flex;
     background: #e2e8f0;
     padding: 4px;
-    border-radius: 13px;
+    border-radius: 15px;
     margin-bottom: 12px;
-    gap: 4px;
+    gap: 5px;
+    box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.08);
   }
 
   .view-btn {
     flex: 1;
+    min-height: 42px;
     border: none;
     background: transparent;
-    padding: 9px 10px;
+    padding: 9px 12px;
     font-size: 0.84rem;
     font-weight: 800;
     color: #334155;
-    border-radius: 10px;
+    border-radius: 11px;
     cursor: pointer;
-    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .view-btn:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--text);
+  }
+
+  .view-btn:active {
+    transform: scale(0.97);
   }
 
   .view-btn.active {
     background: linear-gradient(135deg, #1d4ed8, #2563eb);
     color: #ffffff;
-    box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25);
+    box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
   }
 
   .summary-grid {
@@ -319,8 +369,8 @@
     align-items: center;
     gap: 5px;
     background: #fff;
-    padding: 4px 9px;
-    border-radius: 8px;
+    padding: 5px 9px;
+    border-radius: 9px;
     border: 1px solid var(--border);
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
   }
@@ -368,8 +418,8 @@
   }
 
   .cal-cell {
-    min-height: 72px;
-    border-radius: 11px;
+    min-height: 74px;
+    border-radius: 12px;
     border: 1px solid var(--border);
     padding: 5px 4px;
     display: flex;
@@ -378,15 +428,16 @@
     background: #ffffff;
     cursor: pointer;
     position: relative;
-    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
   }
 
   .cal-cell:hover:not(.empty) {
-    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.1);
+    border-color: #93c5fd;
   }
 
   .cal-cell:active:not(.empty) {
-    transform: scale(0.96);
+    transform: scale(0.95);
   }
 
   .cal-cell.empty {
@@ -465,9 +516,10 @@
     font-weight: 800;
     text-align: center;
     padding: 3px 2px;
-    border-radius: 6px;
+    border-radius: 7px;
     margin-top: 4px;
     line-height: 1.15;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
   }
 
   .c-day .cal-shift-badge { background: #1d4ed8; color: #fff; }
@@ -475,7 +527,7 @@
   .c-night .cal-shift-badge { background: #3730a3; color: #fff; }
   .c-leave { background: #d1fae5 !important; border-color: #34d399 !important; }
   .c-leave .cal-shift-badge { background: #059669; color: #fff; }
-  .c-off .cal-shift-badge { background: #e2e8f0; color: #475569; }
+  .c-off .cal-shift-badge { background: #e2e8f0; color: #475569; box-shadow: none; }
 
   .cal-hol-dot {
     font-size: 0.58rem;
@@ -578,8 +630,9 @@
   .badge-hol { background: #fecaca; color: #991b1b; }
 
   .shift-select {
+    min-height: 36px;
     padding: 7px 6px;
-    border-radius: 8px;
+    border-radius: 9px;
     font-size: 0.8rem;
     font-weight: 800;
     border: 1px solid #cbd5e1;
@@ -618,8 +671,8 @@
   }
 
   .hol-check {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     accent-color: #dc2626;
     cursor: pointer;
   }
@@ -629,6 +682,17 @@
     font-weight: 800;
     color: var(--text);
     line-height: 1.3;
+  }
+
+  .metrics-hol-tag {
+    display: inline-block;
+    margin-top: 2px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 0.66rem;
+    font-weight: 800;
   }
 
   .metrics-sub {
@@ -659,22 +723,28 @@
   .export-bar {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 9px;
+    gap: 10px;
     margin-top: 14px;
   }
 
   .btn-export {
+    min-height: 46px;
     border: none;
-    border-radius: 12px;
-    padding: 12px 10px;
-    font-size: 0.82rem;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 0.84rem;
     font-weight: 800;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    gap: 7px;
+    letter-spacing: -0.1px;
+    transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  }
+
+  .btn-export:hover {
+    filter: brightness(1.04);
   }
 
   .btn-export:active {
@@ -684,27 +754,27 @@
   .btn-excel {
     background: linear-gradient(135deg, #15803d, #16a34a);
     color: #ffffff;
-    box-shadow: 0 4px 10px rgba(21, 128, 61, 0.25);
+    box-shadow: 0 5px 14px rgba(21, 128, 61, 0.28);
   }
 
   .btn-print {
     background: linear-gradient(135deg, #1d4ed8, #2563eb);
     color: #ffffff;
-    box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25);
+    box-shadow: 0 5px 14px rgba(29, 78, 216, 0.28);
   }
 
   .btn-share {
     grid-column: span 2;
     background: linear-gradient(135deg, #0f172a, #1e293b);
     color: #ffffff;
-    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.2);
+    box-shadow: 0 5px 14px rgba(15, 23, 42, 0.24);
   }
 
   .modal-backdrop {
     position: fixed;
     top: 0; left: 0; right: 0; bottom: 0;
     background: rgba(15, 23, 42, 0.55);
-    backdrop-filter: blur(2px);
+    backdrop-filter: blur(3px);
     display: none;
     align-items: flex-end;
     justify-content: center;
@@ -719,10 +789,10 @@
     background: #fff;
     width: 100%;
     max-width: 500px;
-    border-top-left-radius: 22px;
-    border-top-right-radius: 22px;
+    border-top-left-radius: 24px;
+    border-top-right-radius: 24px;
     padding: 20px 16px 28px;
-    box-shadow: 0 -6px 24px rgba(0,0,0,0.22);
+    box-shadow: 0 -8px 28px rgba(0,0,0,0.22);
   }
 
   .modal-title {
@@ -732,6 +802,28 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
+  }
+
+  .btn-modal-close {
+    min-height: 36px;
+    border: none;
+    background: #e2e8f0;
+    color: #0f172a;
+    padding: 6px 13px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+  }
+
+  .btn-modal-close:hover {
+    background: #cbd5e1;
+  }
+
+  .btn-modal-close:active {
+    transform: scale(0.95);
   }
 
   .modal-options {
@@ -741,18 +833,27 @@
   }
 
   .modal-opt-btn {
-    padding: 12px;
-    border-radius: 12px;
+    min-height: 46px;
+    padding: 12px 14px;
+    border-radius: 13px;
     border: 1px solid var(--border);
     background: #f8fafc;
-    font-size: 0.9rem;
+    color: var(--text);
+    font-size: 0.88rem;
     font-weight: 700;
     text-align: left;
     cursor: pointer;
-    transition: all 0.12s ease;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .modal-opt-btn:hover {
+    background: #f1f5f9;
+    border-color: #94a3b8;
   }
 
   .modal-opt-btn:active {
+    transform: scale(0.98);
     background: #dbeafe;
     border-color: var(--primary);
   }
@@ -827,11 +928,11 @@
       <button type="button" class="btn-hdr" id="btnInstallGuide">📲 Ana Ekran</button>
       <button type="button" class="btn-hdr" id="btnCopyCode">📋 Kodu Kopyala</button>
       <button type="button" class="btn-hdr" id="btnDownloadHtml">💾 HTML İndir</button>
-      <button type="button" class="btn-hdr" id="btnReset">Döngüyü Sıfırla</button>
+      <button type="button" class="btn-hdr btn-reset-hdr" id="btnReset">🔄 Sıfırla</button>
     </div>
   </div>
   <div style="font-size: 0.76rem; opacity: 0.92;">
-    12 Saat & 8 Saat Vardiya • Aylar Arası Sürekli Döngü & Aylık Dışa Aktarma
+    12 Saat & 8 Saat Vardiya • Resmi Tatil Geçişleri • Aylık Dışa Aktarma
   </div>
 </div>
 
@@ -1015,7 +1116,7 @@
   <div class="modal-sheet">
     <div class="modal-title">
       <span id="modalDateTitle">Tarih Seçimi</span>
-      <button type="button" id="closeModalBtn" style="border:none; background:#e2e8f0; padding:5px 10px; border-radius:8px; font-weight:800;">Kapat</button>
+      <button type="button" class="btn-modal-close" id="closeModalBtn">Kapat</button>
     </div>
     <div class="modal-options" id="modalOptions"></div>
     <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
@@ -1029,7 +1130,7 @@
   <div class="modal-sheet">
     <div class="modal-title">
       <span>📲 Telefona Uygulama Gibi Ekleme</span>
-      <button type="button" id="closeInstallBtn" style="border:none; background:#e2e8f0; padding:5px 10px; border-radius:8px; font-weight:800;">Tamam</button>
+      <button type="button" class="btn-modal-close" id="closeInstallBtn">Tamam</button>
     </div>
     <div style="font-size:0.86rem; line-height:1.5; color:#334155; display:flex; flex-direction:column; gap:10px;">
       <div><b>Android (Chrome):</b> Dosyayı açtıktan sonra sağ üstteki <b>⋮ (üç nokta)</b> menüsünden <b>"Ana ekrana ekle"</b> veya <b>"Uygulamayı yükle"</b> seçeneğine dokunun.</div>
@@ -1116,6 +1217,10 @@
     return `${y}-${m}-${d}`;
   }
 
+  function addDays(date, days) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+  }
+
   function diffDaysCalendar(dateA, dateB) {
     const utcA = Date.UTC(dateA.getFullYear(), dateA.getMonth(), dateA.getDate());
     const utcB = Date.UTC(dateB.getFullYear(), dateB.getMonth(), dateB.getDate());
@@ -1142,15 +1247,17 @@
     const mealRule = state.meal === "yes"
       ? "<b>Yemek Veriliyor</b> seçildiği için yemek günü <b>0 gün</b> hesaplanır."
       : (state.system === "12"
-          ? "2'li (12 saat) vardiyada <b>Yemek Verilmiyor</b> seçildiğinde <b>çalışma günü × 2</b> uygulanır; hafta içine denk gelen her <b>08-20</b> vardiyası için yemek gününden <b>1 gün</b> kesilir."
-          : "3'lü (8 saat) vardiyada <b>Yemek Verilmiyor</b> seçildiği için her çalışma günü <b>1 gün</b> yemek parası hesaplanır.");
+          ? "2'li (12 saat) vardiyada <b>Yemek Verilmiyor</b> seçildiğinde <b>çalışma günü × 2</b> uygulanır; hafta içine denk gelen (resmi tatil olmayan) her <b>08-20</b> vardiyası için yemek gününden <b>1 gün</b> kesilir, resmi tatillerde kesilmez."
+          : "3'lü (8 saat) vardiyada <b>Yemek Verilmiyor</b> seçildiğinde her çalışma günü <b>1 gün</b> yemek parası hesaplanır.");
+
+    const holidayRule = " Ayrıca <b>20-08</b> vardiyasında ertesi gün (00:00–08:00) resmi tatile denk gelirse <b>8 saat</b> resmi tatil verisi eklenir.";
 
     if (state.autoMode === "manual") {
-      hintText.innerHTML = `✍️ <b>Manuel Mod:</b> Seçtiğiniz vardiya yalnızca o güne işlenir. İzin/rapor sildiğinizde döngüdeki sıradaki vardiyaya dönebilirsiniz. ${mealRule}`;
+      hintText.innerHTML = `✍️ <b>Manuel Mod:</b> Seçtiğiniz vardiya yalnızca o güne işlenir. İzin/rapor sildiğinizde döngüdeki sıradaki vardiyaya dönebilirsiniz. ${mealRule}${holidayRule}`;
     } else if (state.system === "12") {
-      hintText.innerHTML = `⚡ <b>Sürekli 12 Saat Döngüsü:</b> Bir güne <b>08-20</b> veya <b>20-08</b> girdiğinizde; <i>08-20 → 20-08 → İzin → İzin</i> sıralaması tüm aylara yayılır. Rapor/izin girip sildiğinizde o güne sıralamadaki vardiya geri gelir. ${mealRule}`;
+      hintText.innerHTML = `⚡ <b>Sürekli 12 Saat Döngüsü:</b> Bir güne <b>08-20</b> veya <b>20-08</b> girdiğinizde; <i>08-20 → 20-08 → İzin → İzin</i> sıralaması tüm aylara yayılır. Rapor/izin girip sildiğinizde o güne sıralamadaki vardiya geri gelir. ${mealRule}${holidayRule}`;
     } else {
-      hintText.innerHTML = `⚡ <b>8 Saat Vardiya Döngüsü:</b> Seçtiğiniz vardiyayı hafta içi günlere uygular; rapor/izin silindiğinde döngü sırası devam eder. ${mealRule}`;
+      hintText.innerHTML = `⚡ <b>8 Saat Vardiya Döngüsü:</b> Seçtiğiniz vardiyayı hafta içi günlere uygular; rapor/izin silindiğinde döngü sırası devam eder. ${mealRule}${holidayRule}`;
     }
 
     if (state.system === "12" && state.cycleAnchorDate) {
@@ -1348,8 +1455,14 @@
     let nightHours = 0;
     let meals = 0;
     let road = 0;
+    let holidayWorked = 0;
+    let holidayHours = 0;
+    let nextDayHolidayHours = 0;
+
     const dow = date ? date.getDay() : 1;
     const isWeekday = dow >= 1 && dow <= 5;
+    const nextDate = date ? addDays(date, 1) : null;
+    const nextIsHoliday = nextDate ? isHoliday(nextDate) : false;
 
     if (state.system === "12") {
       if (shiftCode === "08-20") {
@@ -1367,9 +1480,20 @@
           meals = 0;
         } else {
           meals = 2;
-          if (shiftCode === "08-20" && isWeekday) {
+          // Resmi tatil haftaiçine denk gelse bile yemek gününden 1 gün kesilmez (2 gün kalır)
+          if (shiftCode === "08-20" && isWeekday && !hol) {
             meals = 1;
           }
+        }
+        if (hol) {
+          holidayWorked = 1;
+          holidayHours += totalHours;
+        }
+        // 20-08 vardiyasında ertesi gün (00:00-08:00) resmi tatilse 8 saat resmi tatil verisi eklenir
+        if (shiftCode === "20-08" && nextIsHoliday) {
+          nextDayHolidayHours = 8;
+          holidayWorked = 1;
+          holidayHours += nextDayHolidayHours;
         }
       }
     } else {
@@ -1389,6 +1513,10 @@
       if (worked) {
         road = 1;
         meals = state.meal === "yes" ? 0 : 1;
+        if (hol) {
+          holidayWorked = 1;
+          holidayHours += totalHours;
+        }
       }
     }
 
@@ -1398,8 +1526,9 @@
       nightHours,
       meals,
       road,
-      holidayWorked: worked && hol ? 1 : 0,
-      holidayHours: worked && hol ? totalHours : 0
+      holidayWorked,
+      holidayHours,
+      nextDayHolidayHours
     };
   }
 
@@ -1467,6 +1596,8 @@
       const holName = getDefaultHolidayInfo(date);
       const shiftCode = getShiftForDate(date);
       const optObj = options.find(o => o.code === shiftCode) || options[0];
+      const nextHol = shiftCode === "20-08" && isHoliday(addDays(date, 1));
+      const nextHolName = nextHol ? (getDefaultHolidayInfo(addDays(date, 1)) || "Tatil") : null;
 
       const cell = document.createElement("div");
       cell.className = "cal-cell";
@@ -1480,13 +1611,16 @@
       else cell.classList.add("c-off");
 
       const monTag = state.period === "15-14" ? MONTHS_TR[date.getMonth()].slice(0, 3) : "";
+      const holLabel = hol
+        ? `<div class="cal-hol-dot">${holName || "Tatil"}</div>`
+        : (nextHol ? `<div class="cal-hol-dot">→ ${nextHolName}</div>` : "");
 
       cell.innerHTML = `
         <div class="cal-top">
           <span class="cal-day-num">${date.getDate()}</span>
           <span class="cal-mon-tag">${monTag}</span>
         </div>
-        ${hol ? `<div class="cal-hol-dot">${holName || "Tatil"}</div>` : ""}
+        ${holLabel}
         <div class="cal-shift-badge">${optObj.short}${(state.manualOverrides && state.manualOverrides[formatDateKey(date)]) ? " *" : ""}</div>
       `;
 
@@ -1507,6 +1641,9 @@
       const hol = isHoliday(date);
       const holName = getDefaultHolidayInfo(date);
       const shiftCode = getShiftForDate(date);
+      const nextHolName = shiftCode === "20-08" && isHoliday(addDays(date, 1))
+        ? (getDefaultHolidayInfo(addDays(date, 1)) || "Resmi Tatil")
+        : null;
 
       const tr = document.createElement("tr");
       if (isWeekend) tr.classList.add("is-weekend");
@@ -1521,6 +1658,7 @@
       let badges = "";
       if (isWeekend) badges += `<span class="badge badge-we">H.Sonu</span>`;
       if (hol) badges += `<span class="badge badge-hol">${holName || "Tatil"}</span>`;
+      if (nextHolName) badges += `<span class="badge badge-hol">00-08 ${nextHolName}</span>`;
 
       tdDate.innerHTML = `
         <div class="date-cell">
@@ -1560,9 +1698,13 @@
       const tdMetric = document.createElement("td");
       tdMetric.className = "center";
       if (m.worked) {
+        const nextHolBadge = m.nextDayHolidayHours > 0
+          ? `<div class="metrics-hol-tag">${m.nextDayHolidayHours}s Tatil (00-08)</div>`
+          : "";
         tdMetric.innerHTML = `
           <div class="metrics-pill">${m.totalHours} Saat ${m.nightHours > 0 ? `(${m.nightHours} Saat Gece)` : ""}</div>
           <div class="metrics-sub">${m.meals} Gün Yemek • 1 Yol</div>
+          ${nextHolBadge}
         `;
       } else {
         tdMetric.innerHTML = `<span class="metrics-sub">-</span>`;
@@ -1620,6 +1762,9 @@
       const holInfo = getDefaultHolidayInfo(date);
       const shiftCode = getShiftForDate(date);
       const m = calcDayMetrics(shiftCode, hol, date);
+      const nextHolInfo = m.nextDayHolidayHours > 0
+        ? (getDefaultHolidayInfo(addDays(date, 1)) || "Resmi Tatil")
+        : null;
 
       let bg = "#ffffff";
       if (hol) bg = "#fee2e2";
@@ -1628,7 +1773,10 @@
       else if (shiftCode === "16-24") bg = "#ffedd5";
       else if (shiftCode === "20-08" || shiftCode === "24-08") bg = "#e0e7ff";
 
-      const dayType = hol ? `Resmi Tatil (${holInfo || "Tatil"})` : (isWe ? "Hafta Sonu" : "Hafta İçi");
+      let dayType = hol ? `Resmi Tatil (${holInfo || "Tatil"})` : (isWe ? "Hafta Sonu" : "Hafta İçi");
+      if (nextHolInfo) {
+        dayType += ` • 00-08 ${nextHolInfo} (${m.nextDayHolidayHours}s)`;
+      }
 
       rowsHtml += `
         <tr style="background-color:${bg};">
@@ -1753,7 +1901,9 @@
       const shiftCode = getShiftForDate(date);
       if (shiftCode !== "OFF" && shiftCode !== "YILLIK" && shiftCode !== "RAPOR") {
         const dStr = `${String(date.getDate()).padStart(2, "0")}.${String(date.getMonth() + 1).padStart(2, "0")}`;
-        const holTag = isHoliday(date) ? " [Tatil]" : "";
+        const m = calcDayMetrics(shiftCode, isHoliday(date), date);
+        let holTag = isHoliday(date) ? " [Tatil]" : "";
+        if (m.nextDayHolidayHours > 0) holTag += ` [00-08 ${m.nextDayHolidayHours}s Tatil]`;
         lines.push(`• ${dStr} (${DAYS_TR[date.getDay()].slice(0,3)}): ${shiftCode}${holTag}`);
       }
     });
