@@ -42,12 +42,12 @@
   }
 
   .app-header {
-    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 58%, #2563eb 100%);
     color: white;
     padding: 16px 16px 20px;
-    border-bottom-left-radius: 20px;
-    border-bottom-right-radius: 20px;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+    border-bottom-left-radius: 22px;
+    border-bottom-right-radius: 22px;
+    box-shadow: 0 6px 20px rgba(29, 78, 216, 0.22);
     position: sticky;
     top: 0;
     z-index: 100;
@@ -100,7 +100,7 @@
     border-radius: 16px;
     padding: 14px;
     margin-bottom: 12px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     border: 1px solid var(--border);
   }
 
@@ -129,21 +129,41 @@
     letter-spacing: 0.3px;
   }
 
+  .date-select-pair {
+    display: grid;
+    grid-template-columns: minmax(118px, 1.35fr) minmax(84px, 0.9fr);
+    gap: 6px;
+    width: 100%;
+  }
+
   select, input[type="text"] {
     width: 100%;
+    min-width: 0;
     padding: 9px 10px;
     border-radius: 10px;
-    border: 1px solid var(--border);
+    border: 1px solid #cbd5e1;
     background-color: #f8fafc;
-    font-size: 0.88rem;
-    font-weight: 600;
+    font-size: 0.86rem;
+    font-weight: 700;
     color: var(--text);
     outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+
+  select.month-select {
+    padding-right: 22px;
+    text-overflow: ellipsis;
+  }
+
+  select.year-select {
+    padding-left: 8px;
+    padding-right: 8px;
   }
 
   select:focus, input[type="text"]:focus {
     border-color: var(--primary);
     background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
   }
 
   .segmented {
@@ -236,11 +256,16 @@
 
   .stat-card {
     background: var(--card);
-    border-radius: 12px;
-    padding: 10px 6px;
+    border-radius: 14px;
+    padding: 11px 8px;
     text-align: center;
     border: 1px solid var(--border);
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-1px);
   }
 
   .stat-val {
@@ -795,9 +820,9 @@
       </div>
       <div class="control-group">
         <label class="control-label">Ay & Yıl Seçimi</label>
-        <div style="display:flex; gap:6px;">
-          <select id="monthSelect"></select>
-          <select id="yearSelect" style="width:92px;"></select>
+        <div class="date-select-pair">
+          <select id="monthSelect" class="month-select"></select>
+          <select id="yearSelect" class="year-select"></select>
         </div>
       </div>
     </div>
@@ -1090,9 +1115,13 @@
   function updateAutoHint() {
     const hintText = document.getElementById("autoHintText");
     const anchorInfo = document.getElementById("cycleAnchorInfo");
-    const mealRule = state.meal === "yes"
-      ? "Yemek verildiği için <b>0 gün</b> yemek parası hesaplanır."
-      : "Yemek verilmediği için çalışılan her vardiya <b>1 gün</b> yemek parası hesaplanır.";
+    const mealRule = state.system === "12"
+      ? (state.meal === "yes"
+          ? "12'li vardiyada çalışma günü × 2 hesaplanır; yemek verildiği için hafta içi <b>08-20</b> vardiyasından <b>1 gün</b> kesilir."
+          : "12'li vardiyada yemek verilmediği için her çalışma günü <b>2 gün</b> yemek parası hesaplanır.")
+      : (state.meal === "yes"
+          ? "3'lü (8 saat) vardiyada yemek verildiği için <b>0 gün</b> yemek parası hesaplanır."
+          : "3'lü (8 saat) vardiyada yemek verilmediği için her vardiya <b>1 gün</b> yemek parası hesaplanır.");
 
     if (state.autoMode === "manual") {
       hintText.innerHTML = `✍️ <b>Manuel Mod:</b> Seçtiğiniz vardiya yalnızca o güne işlenir. İzin/rapor sildiğinizde döngüdeki sıradaki vardiyaya dönebilirsiniz. ${mealRule}`;
@@ -1297,6 +1326,8 @@
     let nightHours = 0;
     let meals = 0;
     let road = 0;
+    const dow = date ? date.getDay() : 1;
+    const isWeekday = dow >= 1 && dow <= 5;
 
     if (state.system === "12") {
       if (shiftCode === "08-20") {
@@ -1310,7 +1341,11 @@
       }
       if (worked) {
         road = 1;
-        meals = state.meal === "no" ? 1 : 0;
+        // 12'li vardiyada çalışma günü x 2; yemek veriliyorsa hafta içi 08-20 vardiyasından 1 kesilir
+        meals = 2;
+        if (state.meal === "yes" && shiftCode === "08-20" && isWeekday) {
+          meals = Math.max(0, meals - 1);
+        }
       }
     } else {
       if (shiftCode === "08-16") {
@@ -1328,7 +1363,7 @@
       }
       if (worked) {
         road = 1;
-        meals = state.meal === "no" ? 1 : 0;
+        meals = state.meal === "yes" ? 0 : 1;
       }
     }
 
