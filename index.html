@@ -18,12 +18,12 @@
     --text: #0f172a;
     --text-muted: #475569;
     --border: #e2e8f0;
-    --day-bg: #dbeafe;
-    --day-text: #1e40af;
+    --day-bg: #bae6fd;
+    --day-text: #0369a1;
     --evening-bg: #ffedd5;
     --evening-text: #9a3412;
-    --night-bg: #e0e7ff;
-    --night-text: #3730a3;
+    --night-bg: #ddd6fe;
+    --night-text: #4c1d95;
     --off-bg: #f1f5f9;
     --off-text: #475569;
   }
@@ -327,6 +327,9 @@
     text-align: center;
     border: 1px solid var(--border);
     box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
   }
 
@@ -342,7 +345,7 @@
     line-height: 1.2;
   }
 
-  .stat-val.night { color: #4338ca; }
+  .stat-val.night { color: #5b21b6; }
   .stat-val.meal { color: #059669; }
   .stat-val.road { color: #d97706; }
   .stat-val.holiday { color: #dc2626; }
@@ -353,6 +356,34 @@
     font-weight: 700;
     color: var(--text-muted);
     margin-top: 4px;
+  }
+
+  .stat-sub-split {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .mini-chip {
+    font-size: 0.62rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+    line-height: 1.2;
+  }
+
+  .mini-chip.chip-day {
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #bae6fd;
+  }
+
+  .mini-chip.chip-night {
+    background: #ede9fe;
+    color: #5b21b6;
+    border: 1px solid #ddd6fe;
   }
 
   .legend {
@@ -460,8 +491,8 @@
   }
 
   .cal-cell.c-day {
-    background: #dbeafe;
-    border-color: #93c5fd;
+    background: #e0f2fe;
+    border-color: #7dd3fc;
   }
 
   .cal-cell.c-evening {
@@ -470,13 +501,13 @@
   }
 
   .cal-cell.c-night {
-    background: #e0e7ff;
-    border-color: #a5b4fc;
+    background: #ede9fe;
+    border-color: #c4b5fd;
   }
 
   .cal-cell.is-weekend.c-day {
-    background: #fde68a;
-    border-color: #eab308;
+    background: #bae6fd;
+    border-color: #0284c7;
   }
 
   .cal-cell.is-weekend.c-evening {
@@ -485,8 +516,8 @@
   }
 
   .cal-cell.is-weekend.c-night {
-    background: #e9d5ff;
-    border-color: #a855f7;
+    background: #ddd6fe;
+    border-color: #7c3aed;
   }
 
   .cal-cell.c-off {
@@ -522,9 +553,9 @@
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
   }
 
-  .c-day .cal-shift-badge { background: #1d4ed8; color: #fff; }
+  .c-day .cal-shift-badge { background: #0284c7; color: #fff; }
   .c-evening .cal-shift-badge { background: #c2410c; color: #fff; }
-  .c-night .cal-shift-badge { background: #3730a3; color: #fff; }
+  .c-night .cal-shift-badge { background: #5b21b6; color: #fff; }
   .c-leave { background: #d1fae5 !important; border-color: #34d399 !important; }
   .c-leave .cal-shift-badge { background: #059669; color: #fff; }
   .c-off .cal-shift-badge { background: #e2e8f0; color: #475569; box-shadow: none; }
@@ -580,13 +611,13 @@
   }
 
   tr.is-weekend { background-color: #fef08a !important; }
-  tr.is-weekend.shift-day { background-color: #fde68a !important; }
+  tr.is-weekend.shift-day { background-color: #bae6fd !important; }
   tr.is-weekend.shift-evening { background-color: #fed7aa !important; }
-  tr.is-weekend.shift-night { background-color: #e9d5ff !important; }
+  tr.is-weekend.shift-night { background-color: #ddd6fe !important; }
   tr.is-holiday { background-color: #fef2f2; }
-  tr.shift-day { background-color: #eff6ff; }
+  tr.shift-day { background-color: #f0f9ff; }
   tr.shift-evening { background-color: #fff7ed; }
-  tr.shift-night { background-color: #eef2ff; }
+  tr.shift-night { background-color: #f5f3ff; }
   tr.is-holiday.shift-day,
   tr.is-holiday.shift-evening,
   tr.is-holiday.shift-night {
@@ -644,7 +675,7 @@
   .shift-select.s-0820, .shift-select.s-0816 {
     background: var(--day-bg);
     color: var(--day-text);
-    border-color: #93c5fd;
+    border-color: #7dd3fc;
   }
 
   .shift-select.s-1624 {
@@ -656,7 +687,7 @@
   .shift-select.s-2008, .shift-select.s-2408 {
     background: var(--night-bg);
     color: var(--night-text);
-    border-color: #a5b4fc;
+    border-color: #c4b5fd;
   }
 
   .shift-select.s-YILLIK {
@@ -1003,6 +1034,10 @@
     <div class="stat-card">
       <div class="stat-val" id="sumDays">0</div>
       <div class="stat-label">İşe Gelinen Gün</div>
+      <div class="stat-sub-split">
+        <span class="mini-chip chip-day" id="sumDayShifts">Gündüz: 0</span>
+        <span class="mini-chip chip-night" id="sumNightShifts">Gece: 0</span>
+      </div>
     </div>
     <div class="stat-card">
       <div class="stat-val hours" id="sumTotalHours">0</div>
@@ -1027,9 +1062,9 @@
   </div>
 
   <div class="legend">
-    <div class="legend-item"><span class="dot" style="background:#3b82f6;"></span>Gündüz</div>
+    <div class="legend-item"><span class="dot" style="background:#0284c7;"></span>Gündüz</div>
     <div class="legend-item"><span class="dot" style="background:#f97316;"></span>Akşam (16-24)</div>
-    <div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>Gece</div>
+    <div class="legend-item"><span class="dot" style="background:#5b21b6;"></span>Gece</div>
     <div class="legend-item"><span class="dot" style="background:#facc15;"></span>Hafta Sonu</div>
     <div class="legend-item"><span class="dot" style="background:#ef4444;"></span>Resmi Tatil</div>
     <div class="legend-item"><span class="dot" style="background:#10b981;"></span>Yıllık İzin (Veri Yok)</div>
@@ -1064,8 +1099,8 @@
     <table>
       <tbody>
         <tr>
-          <td>İşe Gelinen Gün Sayısı</td>
-          <td class="footer-val" id="tblDays">0 Gün</td>
+          <td>İşe Gelinen Gün Sayısı (Gündüz / Gece)</td>
+          <td class="footer-val" id="tblDays">0 Gün (0 Gündüz / 0 Gece)</td>
         </tr>
         <tr>
           <td>Yol Parası Günü (İşe Gelinen Gün)</td>
@@ -1451,6 +1486,8 @@
 
   function calcDayMetrics(shiftCode, hol, date) {
     let worked = false;
+    let isDayShift = false;
+    let isNightShift = false;
     let totalHours = 0;
     let nightHours = 0;
     let meals = 0;
@@ -1467,10 +1504,12 @@
     if (state.system === "12") {
       if (shiftCode === "08-20") {
         worked = true;
+        isDayShift = true;
         totalHours = 12;
         nightHours = 0;
       } else if (shiftCode === "20-08") {
         worked = true;
+        isNightShift = true;
         totalHours = 12;
         nightHours = 11;
       }
@@ -1480,7 +1519,6 @@
           meals = 0;
         } else {
           meals = 2;
-          // Resmi tatil haftaiçine denk gelse bile yemek gününden 1 gün kesilmez (2 gün kalır)
           if (shiftCode === "08-20" && isWeekday && !hol) {
             meals = 1;
           }
@@ -1489,7 +1527,6 @@
           holidayWorked = 1;
           holidayHours += totalHours;
         }
-        // 20-08 vardiyasında ertesi gün (00:00-08:00) resmi tatilse 8 saat resmi tatil verisi eklenir
         if (shiftCode === "20-08" && nextIsHoliday) {
           nextDayHolidayHours = 8;
           holidayWorked = 1;
@@ -1499,6 +1536,7 @@
     } else {
       if (shiftCode === "08-16") {
         worked = true;
+        isDayShift = true;
         totalHours = 8;
         nightHours = 0;
       } else if (shiftCode === "16-24") {
@@ -1507,6 +1545,7 @@
         nightHours = 4;
       } else if (shiftCode === "24-08") {
         worked = true;
+        isNightShift = true;
         totalHours = 8;
         nightHours = 7.5;
       }
@@ -1522,6 +1561,8 @@
 
     return {
       worked,
+      isDayShift,
+      isNightShift,
       totalHours,
       nightHours,
       meals,
@@ -1534,6 +1575,8 @@
 
   function computePeriodSummary(dates) {
     let totalDays = 0;
+    let dayShiftCount = 0;
+    let nightShiftCount = 0;
     let totalHours = 0;
     let totalNight = 0;
     let totalMeals = 0;
@@ -1547,6 +1590,8 @@
       const m = calcDayMetrics(shiftCode, hol, date);
 
       if (m.worked) totalDays++;
+      if (m.isDayShift) dayShiftCount++;
+      if (m.isNightShift) nightShiftCount++;
       totalHours += m.totalHours;
       totalNight += m.nightHours;
       totalMeals += m.meals;
@@ -1555,7 +1600,17 @@
       totalHolHours += m.holidayHours;
     });
 
-    return { totalDays, totalHours, totalNight, totalMeals, totalRoad, totalHolDays, totalHolHours };
+    return {
+      totalDays,
+      dayShiftCount,
+      nightShiftCount,
+      totalHours,
+      totalNight,
+      totalMeals,
+      totalRoad,
+      totalHolDays,
+      totalHolHours
+    };
   }
 
   function renderCalendar(dates) {
@@ -1730,13 +1785,15 @@
     const s = computePeriodSummary(dates);
 
     document.getElementById("sumDays").textContent = s.totalDays;
+    document.getElementById("sumDayShifts").textContent = `Gündüz: ${s.dayShiftCount}`;
+    document.getElementById("sumNightShifts").textContent = `Gece: ${s.nightShiftCount}`;
     document.getElementById("sumTotalHours").textContent = s.totalHours;
     document.getElementById("sumNightHours").textContent = s.totalNight;
     document.getElementById("sumMeals").textContent = s.totalMeals;
     document.getElementById("sumRoad").textContent = s.totalRoad;
     document.getElementById("sumHoliday").textContent = s.totalHolDays;
 
-    document.getElementById("tblDays").textContent = `${s.totalDays} Gün`;
+    document.getElementById("tblDays").textContent = `${s.totalDays} Gün (${s.dayShiftCount} Gündüz / ${s.nightShiftCount} Gece)`;
     document.getElementById("tblRoad").textContent = `${s.totalRoad} Gün`;
     document.getElementById("tblMeals").textContent = `${s.totalMeals} Gün`;
     document.getElementById("tblNight").textContent = `${s.totalNight} Saat`;
@@ -1769,9 +1826,9 @@
       let bg = "#ffffff";
       if (hol) bg = "#fee2e2";
       else if (isWe) bg = "#fef08a";
-      else if (shiftCode === "08-20" || shiftCode === "08-16") bg = "#dbeafe";
+      else if (shiftCode === "08-20" || shiftCode === "08-16") bg = "#e0f2fe";
       else if (shiftCode === "16-24") bg = "#ffedd5";
-      else if (shiftCode === "20-08" || shiftCode === "24-08") bg = "#e0e7ff";
+      else if (shiftCode === "20-08" || shiftCode === "24-08") bg = "#ede9fe";
 
       let dayType = hol ? `Resmi Tatil (${holInfo || "Tatil"})` : (isWe ? "Hafta Sonu" : "Hafta İçi");
       if (nextHolInfo) {
@@ -1833,7 +1890,7 @@
           </tr>
           ${rowsHtml}
           <tr style="background:#dbeafe; font-weight:bold;">
-            <td colspan="4" style="text-align:right;">DÖNEM TOPLAMI:</td>
+            <td colspan="4" style="text-align:right;">DÖNEM TOPLAMI (${s.dayShiftCount} Gündüz / ${s.nightShiftCount} Gece):</td>
             <td style="text-align:center;">${s.totalDays} Gün</td>
             <td style="text-align:center;">${s.totalHours} Saat</td>
             <td style="text-align:center;">${s.totalNight} Saat</td>
@@ -1887,7 +1944,7 @@
       `🗓️ Dönem: ${periodText}`,
       `⏱️ Sistem: ${state.system === "12" ? "12 Saat (2'li)" : "8 Saat (3'lü)"}`,
       `------------------------`,
-      `✅ İşe Gelinen Gün: ${s.totalDays} Gün`,
+      `✅ İşe Gelinen Gün: ${s.totalDays} Gün (Gündüz: ${s.dayShiftCount} / Gece: ${s.nightShiftCount})`,
       `🕒 Toplam Çalışma: ${s.totalHours} Saat`,
       `🌙 Gece Çalışması: ${s.totalNight} Saat`,
       `🍽️ Yemek Parası: ${s.totalMeals} Gün`,
