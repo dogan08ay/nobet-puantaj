@@ -1,544 +1,1924 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Vardiya & Puantaj Takip Sistemi</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <style>
-        :root {
-            --primary: #1e3a8a;
-            --primary-light: #3b82f6;
-            --bg: #f8fafc;
-            --card: #ffffff;
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --accent-day: #dbeafe;
-            --accent-day-text: #1e40af;
-            --accent-night: #1e293b;
-            --accent-night-text: #f8fafc;
-            --accent-off: #f1f5f9;
-            --accent-off-text: #475569;
-            --accent-leave: #fef3c7;
-            --accent-leave-text: #92400e;
-            --danger: #ef4444;
-            --success: #10b981;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-        body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
-        header {
-            background: linear-gradient(135deg, var(--primary), var(--primary-light));
-            color: white;
-            padding: 18px 16px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-            position: sticky;
-            top: 0;
-            z-index: 50;
-        }
-        header h1 { font-size: 1.2rem; font-weight: 700; }
-        header p { font-size: 0.8rem; opacity: 0.9; margin-top: 2px; }
-        .container { max-width: 960px; margin: 0 auto; padding: 14px; }
-        .card {
-            background: var(--card);
-            border-radius: 14px;
-            padding: 16px;
-            margin-bottom: 14px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
-            border: 1px solid var(--border);
-        }
-        .card-title { font-size: 0.95rem; font-weight: 700; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-        @media (max-width: 600px) {
-            .grid-2, .grid-3 { grid-template-columns: 1fr; }
-        }
-        label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-        select, input[type="date"], input[type="number"], input[type="text"] {
-            width: 100%;
-            padding: 9px 11px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 0.9rem;
-            background: #fff;
-            color: var(--text);
-        }
-        .checkbox-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            background: #f1f5f9;
-            padding: 10px 12px;
-            border-radius: 8px;
-            margin-top: 10px;
-            cursor: pointer;
-        }
-        .checkbox-row input { width: 18px; height: 18px; accent-color: var(--primary); }
-        .checkbox-row span { font-size: 0.85rem; font-weight: 600; }
-        .rule-badge {
-            display: inline-block;
-            background: #eff6ff;
-            color: #1d4ed8;
-            border: 1px solid #bfdbfe;
-            font-size: 0.75rem;
-            padding: 6px 10px;
-            border-radius: 8px;
-            margin-top: 8px;
-            line-height: 1.4;
-        }
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-        }
-        @media (min-width: 640px) {
-            .stats-grid { grid-template-columns: repeat(4, 1fr); }
-        }
-        .stat-box {
-            background: #f8fafc;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 12px;
-            text-align: center;
-        }
-        .stat-val { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
-        .stat-lbl { font-size: 0.75rem; color: var(--muted); margin-top: 3px; font-weight: 600; }
-        .btn-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-        button {
-            border: none;
-            border-radius: 8px;
-            padding: 10px 14px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: opacity 0.2s;
-        }
-        button:active { opacity: 0.8; }
-        .btn-primary { background: var(--primary); color: white; }
-        .btn-success { background: var(--success); color: white; }
-        .btn-outline { background: white; border: 1px solid var(--border); color: var(--text); }
-        .btn-danger { background: #fee2e2; color: var(--danger); }
-        .table-wrap { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-        th { background: #f1f5f9; color: var(--muted); font-weight: 700; text-align: left; padding: 10px 8px; border-bottom: 2px solid var(--border); white-space: nowrap; }
-        td { padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-        tr.weekend { background-color: #fffbeb; }
-        .badge {
-            display: inline-block;
-            padding: 4px 8px;
-            border-radius: 6px;
-            font-weight: 700;
-            font-size: 0.76rem;
-            white-space: nowrap;
-        }
-        .b-day { background: var(--accent-day); color: var(--accent-day-text); }
-        .b-night { background: var(--accent-night); color: var(--accent-night-text); }
-        .b-off { background: var(--accent-off); color: var(--accent-off-text); }
-        .b-leave { background: var(--accent-leave); color: var(--accent-leave-text); }
-        .meal-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 3px 8px;
-            border-radius: 999px;
-            font-size: 0.75rem;
-            font-weight: 700;
-        }
-        .meal-1 { background: #fef3c7; color: #b45309; }
-        .meal-2 { background: #dcfce7; color: #15803d; }
-        .meal-0 { background: #f1f5f9; color: #64748b; }
-        .edit-select {
-            padding: 5px 6px;
-            font-size: 0.78rem;
-            border-radius: 6px;
-            border: 1px solid #cbd5e1;
-        }
-        .reset-btn {
-            background: #fee2e2;
-            color: #b91c1c;
-            padding: 4px 7px;
-            font-size: 0.72rem;
-            border-radius: 5px;
-            margin-left: 4px;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nöbet Çizelgesi">
+<title>Nöbet & Puantaj Asistanı</title>
+<style>
+  :root {
+    --primary: #1d4ed8;
+    --primary-dark: #1e3a8a;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --day-bg: #dbeafe;
+    --day-text: #1e40af;
+    --evening-bg: #ffedd5;
+    --evening-text: #9a3412;
+    --night-bg: #e0e7ff;
+    --night-text: #3730a3;
+    --off-bg: #f1f5f9;
+    --off-text: #475569;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    padding-bottom: 56px;
+  }
+
+  .app-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 58%, #2563eb 100%);
+    color: white;
+    padding: 16px 16px 20px;
+    border-bottom-left-radius: 22px;
+    border-bottom-right-radius: 22px;
+    box-shadow: 0 6px 20px rgba(29, 78, 216, 0.22);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 8px;
+  }
+
+  .app-title {
+    font-size: 1.12rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 6px;
+  }
+
+  .btn-hdr {
+    background: rgba(255,255,255,0.2);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: white;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .btn-hdr:active {
+    background: rgba(255,255,255,0.35);
+  }
+
+  .container {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 12px;
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    border: 1px solid var(--border);
+  }
+
+  .control-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .control-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .control-label {
+    font-size: 0.71rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .date-select-pair {
+    display: grid;
+    grid-template-columns: minmax(118px, 1.35fr) minmax(84px, 0.9fr);
+    gap: 6px;
+    width: 100%;
+  }
+
+  select, input[type="text"] {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    background-color: #f8fafc;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+
+  select.month-select {
+    padding-right: 22px;
+    text-overflow: ellipsis;
+  }
+
+  select.year-select {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  select:focus, input[type="text"]:focus {
+    border-color: var(--primary);
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+  }
+
+  .segmented {
+    display: flex;
+    background: #e2e8f0;
+    padding: 3px;
+    border-radius: 10px;
+    gap: 3px;
+  }
+
+  .seg-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 8px 6px;
+    font-size: 0.79rem;
+    font-weight: 700;
+    color: #475569;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+  }
+
+  .seg-btn.active {
+    background: #ffffff;
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  }
+
+  .cycle-banner {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 0.76rem;
+    color: #1e3a8a;
+    line-height: 1.4;
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .cycle-status-pill {
+    display: inline-block;
+    background: #dbeafe;
+    color: #1e40af;
+    font-weight: 800;
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    align-self: flex-start;
+  }
+
+  .view-switcher {
+    display: flex;
+    background: #dbeafe;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    gap: 4px;
+  }
+
+  .view-btn {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 9px 10px;
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #1e40af;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .view-btn.active {
+    background: #1d4ed8;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .stat-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 11px 8px;
+    text-align: center;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-1px);
+  }
+
+  .stat-val {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1.2;
+  }
+
+  .stat-val.night { color: #4338ca; }
+  .stat-val.meal { color: #059669; }
+  .stat-val.road { color: #d97706; }
+  .stat-val.holiday { color: #dc2626; }
+  .stat-val.hours { color: #0f172a; }
+
+  .stat-label {
+    font-size: 0.69rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: #fff;
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+  }
+
+  .calendar-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    margin-bottom: 12px;
+  }
+
+  .cal-header-title {
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--primary);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .cal-weekday {
+    text-align: center;
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    padding: 4px 0;
+    text-transform: uppercase;
+  }
+
+  .cal-cell {
+    min-height: 70px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    padding: 5px 4px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #ffffff;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.1s;
+  }
+
+  .cal-cell:active {
+    transform: scale(0.96);
+  }
+
+  .cal-cell.empty {
+    background: transparent;
+    border: none;
+    cursor: default;
+  }
+
+  .cal-cell.is-weekend {
+    background: #fef08a;
+    border-color: #eab308;
+  }
+  .cal-cell.is-weekend.c-off {
+    background: #fef08a;
+  }
+
+  .cal-cell.is-holiday {
+    border: 1.5px solid #f87171;
+    background: #fef2f2;
+  }
+
+  .cal-cell.c-day {
+    background: #dbeafe;
+    border-color: #93c5fd;
+  }
+
+  .cal-cell.c-evening {
+    background: #ffedd5;
+    border-color: #fdba74;
+  }
+
+  .cal-cell.c-night {
+    background: #e0e7ff;
+    border-color: #a5b4fc;
+  }
+
+  .cal-cell.is-weekend.c-day {
+    background: #fde68a;
+    border-color: #eab308;
+  }
+
+  .cal-cell.is-weekend.c-evening {
+    background: #fed7aa;
+    border-color: #f97316;
+  }
+
+  .cal-cell.is-weekend.c-night {
+    background: #e9d5ff;
+    border-color: #a855f7;
+  }
+
+  .cal-cell.c-off {
+    background: #f8fafc;
+  }
+
+  .cal-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .cal-day-num {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .cal-mon-tag {
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .cal-shift-badge {
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-align: center;
+    padding: 3px 2px;
+    border-radius: 6px;
+    margin-top: 4px;
+    line-height: 1.15;
+  }
+
+  .c-day .cal-shift-badge { background: #1d4ed8; color: #fff; }
+  .c-evening .cal-shift-badge { background: #c2410c; color: #fff; }
+  .c-night .cal-shift-badge { background: #3730a3; color: #fff; }
+  .c-leave { background: #d1fae5 !important; border-color: #34d399 !important; }
+  .c-leave .cal-shift-badge { background: #059669; color: #fff; }
+  .c-off .cal-shift-badge { background: #e2e8f0; color: #475569; }
+
+  .cal-hol-dot {
+    font-size: 0.58rem;
+    font-weight: 800;
+    color: #dc2626;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .table-card {
+    background: var(--card);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+  }
+
+  thead {
+    background: #f8fafc;
+    border-bottom: 2px solid var(--border);
+  }
+
+  th {
+    padding: 10px 6px;
+    text-align: left;
+    font-size: 0.71rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  th.center, td.center {
+    text-align: center;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  tr.is-weekend { background-color: #fef08a !important; }
+  tr.is-weekend.shift-day { background-color: #fde68a !important; }
+  tr.is-weekend.shift-evening { background-color: #fed7aa !important; }
+  tr.is-weekend.shift-night { background-color: #e9d5ff !important; }
+  tr.is-holiday { background-color: #fef2f2; }
+  tr.shift-day { background-color: #eff6ff; }
+  tr.shift-evening { background-color: #fff7ed; }
+  tr.shift-night { background-color: #eef2ff; }
+  tr.is-holiday.shift-day,
+  tr.is-holiday.shift-evening,
+  tr.is-holiday.shift-night {
+    background-color: #fee2e2;
+  }
+
+  td {
+    padding: 8px 6px;
+    vertical-align: middle;
+  }
+
+  .date-cell {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .date-main {
+    font-weight: 800;
+    font-size: 0.84rem;
+    color: var(--text);
+  }
+
+  .date-sub {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.64rem;
+    font-weight: 800;
+  }
+
+  .badge-we { background: #fef08a; color: #854d0e; }
+  .badge-hol { background: #fecaca; color: #991b1b; }
+
+  .shift-select {
+    padding: 7px 6px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    width: 100%;
+    min-width: 105px;
+  }
+
+  .shift-select.s-0820, .shift-select.s-0816 {
+    background: var(--day-bg);
+    color: var(--day-text);
+    border-color: #93c5fd;
+  }
+
+  .shift-select.s-1624 {
+    background: var(--evening-bg);
+    color: var(--evening-text);
+    border-color: #fdba74;
+  }
+
+  .shift-select.s-2008, .shift-select.s-2408 {
+    background: var(--night-bg);
+    color: var(--night-text);
+    border-color: #a5b4fc;
+  }
+
+  .shift-select.s-YILLIK {
+    background: #d1fae5;
+    color: #065f46;
+    border-color: #34d399;
+  }
+
+  .shift-select.s-OFF, .shift-select.s-RAPOR {
+    background: var(--off-bg);
+    color: var(--off-text);
+  }
+
+  .hol-check {
+    width: 18px;
+    height: 18px;
+    accent-color: #dc2626;
+    cursor: pointer;
+  }
+
+  .metrics-pill {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .metrics-sub {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .footer-table {
+    margin-top: 14px;
+  }
+
+  .footer-table td {
+    padding: 10px 12px;
+    font-size: 0.85rem;
+  }
+
+  .footer-table tr:nth-child(even) {
+    background: #f8fafc;
+  }
+
+  .footer-val {
+    text-align: right;
+    font-weight: 800;
+    color: var(--primary);
+  }
+
+  /* Export Action Buttons */
+  .export-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .btn-export {
+    border: none;
+    border-radius: 12px;
+    padding: 12px 10px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s;
+  }
+
+  .btn-export:active {
+    transform: scale(0.97);
+  }
+
+  .btn-excel {
+    background: #15803d;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(21, 128, 61, 0.25);
+  }
+
+  .btn-print {
+    background: #1d4ed8;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+  }
+
+  .btn-share {
+    grid-column: span 2;
+    background: #0f172a;
+    color: #ffffff;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.55);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 500;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-sheet {
+    background: #fff;
+    width: 100%;
+    max-width: 500px;
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    padding: 20px 16px 28px;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.2);
+  }
+
+  .modal-title {
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .modal-opt-btn {
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .modal-opt-btn:active {
+    background: #dbeafe;
+    border-color: var(--primary);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 99px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+    transition: transform 0.25s ease;
+    z-index: 999;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Yazdırma / PDF Görünümü */
+  @media print {
+    body {
+      background: #fff !important;
+      padding: 0 !important;
+    }
+    .app-header, .card:first-of-type, .view-switcher, .export-bar, .btn-hdr, .modal-backdrop, .toast {
+      display: none !important;
+    }
+    .container {
+      max-width: 100% !important;
+      padding: 0 !important;
+    }
+    #listView {
+      display: block !important;
+    }
+    #calendarView {
+      display: none !important;
+    }
+    .shift-select {
+      border: none !important;
+      background: transparent !important;
+      appearance: none;
+      -webkit-appearance: none;
+      padding: 0 !important;
+    }
+    .print-header-info {
+      display: block !important;
+      margin-bottom: 12px;
+      border-bottom: 2px solid #000;
+      padding-bottom: 8px;
+    }
+  }
+
+  .print-header-info {
+    display: none;
+  }
+</style>
+  <link rel="canonical" href="https://dogan08ay.github.io/nobet-puantaj/">
+  <meta property="og:url" content="https://dogan08ay.github.io/nobet-puantaj/">
 </head>
 <body>
 
-<header>
-    <h1>Vardiya & Puantaj Takip Sistemi</h1>
-    <p>Otomatik Vardiya Döngüsü, İzin Yönetimi ve Yemek Parası Hesaplama</p>
-</header>
-
-<div class="container">
-    <!-- Ayarlar Kartı -->
-    <div class="card">
-        <div class="card-title">
-            <span>Dönem ve Vardiya Ayarları</span>
-            <button class="btn-danger" style="padding:5px 10px; font-size:0.75rem;" onclick="clearAllOverrides()">Manuel Değişiklikleri Sıfırla</button>
-        </div>
-
-        <div class="grid-3">
-            <div>
-                <label>Puantaj Dönemi (Ay)</label>
-                <select id="periodMonth" onchange="renderTable()"></select>
-            </div>
-            <div>
-                <label>Vardiya Sistemi</label>
-                <select id="shiftSystem" onchange="onSystemChange()">
-                    <option value="12">2'li Vardiya (12 Saat: 08-20 / 20-08)</option>
-                    <option value="8">3'lü Vardiya (8 Saat: 08-16 / 16-24 / 24-08)</option>
-                </select>
-            </div>
-            <div>
-                <label>Döngü Referans Tarihi</label>
-                <input type="date" id="refDate" onchange="saveSettings(); renderTable();">
-            </div>
-        </div>
-
-        <div class="grid-2" style="margin-top:10px;">
-            <div>
-                <label>Referans Tarihindeki Vardiya Adımı</label>
-                <select id="refStep" onchange="saveSettings(); renderTable();"></select>
-            </div>
-            <div>
-                <label>Dönem Tipi</label>
-                <select id="periodType" onchange="saveSettings(); renderTable();">
-                    <option value="15-14">İşçi Dönemi (Ayın 15'i - Sonraki Ayın 14'ü)</option>
-                    <option value="1-31">Takvim Ayı (Ayın 1'i - Ayın Sonu)</option>
-                </select>
-            </div>
-        </div>
-
-        <label class="checkbox-row">
-            <input type="checkbox" id="noMealGiven" checked onchange="saveSettings(); renderTable();">
-            <span>Kurum Tarafından Yemek Verilmiyor (Yemek Parası Hak Edişi Hesapla)</span>
-        </label>
-
-        <div id="mealRuleInfo" class="rule-badge"></div>
+<div class="app-header">
+  <div class="header-top">
+    <div class="app-title">📅 Nöbet & Puantaj</div>
+    <div class="header-actions">
+      <button type="button" class="btn-hdr" id="btnInstallGuide">📲 Ana Ekran</button>
+      <button type="button" class="btn-hdr" id="btnReset">Döngüyü Sıfırla</button>
     </div>
-
-    <!-- Özet Kartı -->
-    <div class="card">
-        <div class="card-title">Dönem Özeti & Hak Edişler</div>
-        <div class="stats-grid">
-            <div class="stat-box">
-                <div class="stat-val" id="statWorkDays">0</div>
-                <div class="stat-lbl">Çalışılan Gün</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-val" id="statTotalHours">0 sa</div>
-                <div class="stat-lbl">Toplam Çalışma</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-val" id="statNightHours">0 sa</div>
-                <div class="stat-lbl">Gece Çalışması</div>
-            </div>
-            <div class="stat-box" style="background:#eff6ff; border-color:#93c5fd;">
-                <div class="stat-val" id="statMealCount" style="color:#1d4ed8;">0</div>
-                <div class="stat-lbl" style="color:#1e40af;">Toplam Yemek Adedi</div>
-            </div>
-        </div>
-
-        <div class="btn-group">
-            <button class="btn-success" onclick="exportExcel()">Excel (.xlsx) İndir</button>
-            <button class="btn-primary" onclick="exportPDF()">PDF Olarak İndir</button>
-        </div>
-    </div>
-
-    <!-- Puantaj Tablosu -->
-    <div class="card" id="printArea">
-        <div class="card-title">
-            <span id="tableHeaderTitle">Puantaj Çizelgesi</span>
-            <span style="font-size:0.75rem; color:var(--muted); font-weight:500;">Satırdan izin/rapor seçebilir veya silebilirsiniz</span>
-        </div>
-        <div class="table-wrap">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Tarih</th>
-                        <th>Gün</th>
-                        <th>Vardiya / Durum</th>
-                        <th>Süre</th>
-                        <th>Yemek</th>
-                        <th>Manuel İşlem (İzin/Rapor)</th>
-                    </tr>
-                </thead>
-                <tbody id="puantajBody"></tbody>
-            </table>
-        </div>
-    </div>
+  </div>
+  <div style="font-size: 0.76rem; opacity: 0.92;">
+    12 Saat & 8 Saat Vardiya • Aylar Arası Sürekli Döngü & Aylık Dışa Aktarma
+  </div>
 </div>
 
+<div class="container">
+  <!-- Yazdırma / PDF Başlığı (Sadece çıktı alınırken görünür) -->
+  <div class="print-header-info" id="printHeaderInfo"></div>
+
+  <div class="card">
+    <div class="control-row">
+      <div class="control-group">
+        <label class="control-label">Personel Adı</label>
+        <input type="text" id="personName" placeholder="Ad Soyad Giriniz...">
+      </div>
+      <div class="control-group">
+        <label class="control-label">Ay & Yıl Seçimi</label>
+        <div class="date-select-pair">
+          <select id="monthSelect" class="month-select"></select>
+          <select id="yearSelect" class="year-select"></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="control-row">
+      <div class="control-group">
+        <label class="control-label">Çalışma Dönemi</label>
+        <div class="segmented" id="periodSeg">
+          <button type="button" class="seg-btn active" data-val="1-30">1 - 30/31</button>
+          <button type="button" class="seg-btn" data-val="15-14">15 - 14</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <label class="control-label">Vardiya Sistemi</label>
+        <div class="segmented" id="systemSeg">
+          <button type="button" class="seg-btn active" data-val="12">12 Saat (2'li)</button>
+          <button type="button" class="seg-btn" data-val="8">8 Saat (3'lü)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="control-row">
+      <div class="control-group">
+        <label class="control-label">Yemek Durumu</label>
+        <div class="segmented" id="mealSeg">
+          <button type="button" class="seg-btn active" data-val="yes">🍽️ Veriliyor</button>
+          <button type="button" class="seg-btn" data-val="no">🚫 Verilmiyor</button>
+        </div>
+      </div>
+      <div class="control-group">
+        <label class="control-label">Otomatik Doldurma</label>
+        <div class="segmented" id="autoSeg">
+          <button type="button" class="seg-btn active" data-val="auto">⚡ Otomatik</button>
+          <button type="button" class="seg-btn" data-val="manual">✍️ Manuel</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cycle-banner" id="autoHint">
+      <div id="autoHintText"></div>
+      <div class="cycle-status-pill" id="cycleAnchorInfo">Aktif Referans Döngü: Henüz ayarlanmadı</div>
+    </div>
+  </div>
+
+  <div class="view-switcher">
+    <button type="button" class="view-btn active" id="btnViewCal">🗓️ Aylık Nöbet Takvimi</button>
+    <button type="button" class="view-btn" id="btnViewList">📋 Günlük Puantaj Listesi</button>
+  </div>
+
+  <div class="summary-grid">
+    <div class="stat-card">
+      <div class="stat-val" id="sumDays">0</div>
+      <div class="stat-label">İşe Gelinen Gün</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val hours" id="sumTotalHours">0</div>
+      <div class="stat-label">Toplam Çalışma (Saat)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val night" id="sumNightHours">0</div>
+      <div class="stat-label">Gece Çalışması (Saat)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val meal" id="sumMeals">0</div>
+      <div class="stat-label">Yemek Parası (Gün)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val road" id="sumRoad">0</div>
+      <div class="stat-label">Yol Parası (Gün)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val holiday" id="sumHoliday">0</div>
+      <div class="stat-label">Resmi Tatil (Gün)</div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="dot" style="background:#3b82f6;"></span>Gündüz</div>
+    <div class="legend-item"><span class="dot" style="background:#f97316;"></span>Akşam (16-24)</div>
+    <div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>Gece</div>
+    <div class="legend-item"><span class="dot" style="background:#facc15;"></span>Hafta Sonu</div>
+    <div class="legend-item"><span class="dot" style="background:#ef4444;"></span>Resmi Tatil</div>
+    <div class="legend-item"><span class="dot" style="background:#10b981;"></span>Yıllık İzin (Veri Yok)</div>
+  </div>
+
+  <div class="calendar-card" id="calendarView">
+    <div class="cal-header-title">
+      <span id="calPeriodTitle">Aylık Nöbet Listesi</span>
+      <span style="font-size:0.72rem; color:var(--text-muted); font-weight:600;">Güne dokunup değiştirin</span>
+    </div>
+    <div class="cal-grid" id="calendarGrid"></div>
+  </div>
+
+  <div class="table-card" id="listView" style="display:none;">
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 33%;">Tarih / Gün</th>
+          <th style="width: 35%;">Vardiya</th>
+          <th class="center" style="width: 12%;">Tatil</th>
+          <th class="center" style="width: 20%;">Veri</th>
+        </tr>
+      </thead>
+      <tbody id="scheduleBody"></tbody>
+    </table>
+  </div>
+
+  <div class="card footer-table">
+    <div style="font-weight: 800; font-size: 0.92rem; margin-bottom: 8px; color: var(--primary);">
+      📊 Dönem Sonu Puantaj & Hakediş Özeti
+    </div>
+    <table>
+      <tbody>
+        <tr>
+          <td>İşe Gelinen Gün Sayısı</td>
+          <td class="footer-val" id="tblDays">0 Gün</td>
+        </tr>
+        <tr>
+          <td>Yol Parası Günü (İşe Gelinen Gün)</td>
+          <td class="footer-val" id="tblRoad">0 Gün</td>
+        </tr>
+        <tr>
+          <td>Yemek Parası Günü</td>
+          <td class="footer-val" id="tblMeals">0 Gün</td>
+        </tr>
+        <tr>
+          <td>Gece Çalışması Saati</td>
+          <td class="footer-val" id="tblNight">0 Saat</td>
+        </tr>
+        <tr>
+          <td>Resmi Tatil Çalışma Günü</td>
+          <td class="footer-val" id="tblHolidayDays">0 Gün</td>
+        </tr>
+        <tr>
+          <td>Resmi Tatil Çalışma Saati</td>
+          <td class="footer-val" id="tblHolidayHours">0 Saat</td>
+        </tr>
+        <tr>
+          <td>Toplam Fiili Çalışma Saati</td>
+          <td class="footer-val" id="tblTotalHours">0 Saat</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Aylık Puantaj Dışa Aktarma Butonları -->
+    <div class="export-bar">
+      <button type="button" class="btn-export btn-excel" id="btnExportExcel">
+        📥 Excel (.xls) İndir
+      </button>
+      <button type="button" class="btn-export btn-print" id="btnExportPrint">
+        🖨️ PDF / Yazdır
+      </button>
+      <button type="button" class="btn-export btn-share" id="btnShareSummary">
+        📤 Aylık Puantaj Özetini Paylaş / Kopyala
+      </button>
+    </div>
+  </div>
+</div>
+
+<div style="text-align:center; font-size:0.72rem; color:#64748b; margin-top:8px;">Canlı Bağlantı: <a href="https://dogan08ay.github.io/nobet-puantaj/" style="color:#1d4ed8; font-weight:700; text-decoration:none;">https://dogan08ay.github.io/nobet-puantaj/</a></div>
+</div>
+
+<!-- Takvim Gün Düzenleme Modalı -->
+<div class="modal-backdrop" id="dayModal">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span id="modalDateTitle">Tarih Seçimi</span>
+      <button type="button" id="closeModalBtn" style="border:none; background:#e2e8f0; padding:5px 10px; border-radius:8px; font-weight:800;">Kapat</button>
+    </div>
+    <div class="modal-options" id="modalOptions"></div>
+    <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
+      <span style="font-size:0.85rem; font-weight:700;">Resmi Tatil Olarak İşaretle</span>
+      <input type="checkbox" id="modalHolCheck" class="hol-check">
+    </div>
+  </div>
+</div>
+
+<!-- Ana Ekran / Uygulama Rehberi Modalı -->
+<div class="modal-backdrop" id="installModal">
+  <div class="modal-sheet">
+    <div class="modal-title">
+      <span>📲 Telefona Uygulama Gibi Ekleme</span>
+      <button type="button" id="closeInstallBtn" style="border:none; background:#e2e8f0; padding:5px 10px; border-radius:8px; font-weight:800;">Tamam</button>
+    </div>
+    <div style="font-size:0.86rem; line-height:1.5; color:#334155; display:flex; flex-direction:column; gap:10px;">
+      <div><b>Android (Chrome):</b> Dosyayı açtıktan sonra sağ üstteki <b>⋮ (üç nokta)</b> menüsünden <b>"Ana ekrana ekle"</b> veya <b>"Uygulamayı yükle"</b> seçeneğine dokunun.</div>
+      <div><b>iPhone (Safari):</b> Alt veya üst menüdeki <b>Paylaş (kare + yukarı ok)</b> simgesine dokunup <b>"Ana Ekrana Ekle"</b> seçeneğini seçin.</div>
+      <div style="background:#f1f5f9; padding:10px; border-radius:10px; font-size:0.8rem;">
+        ✅ Tüm nöbet döngünüz, sonraki aylar ve puantaj verileriniz telefonunuzda tarayıcı hafızasında saklanır.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">Güncellendi</div>
+
 <script>
-    const DAYS_TR = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
-    const MONTHS_TR = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+(function() {
+  const MONTHS_TR = [
+    "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+    "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+  ];
+  const DAYS_TR = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
+  const DAYS_SHORT = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
 
-    // 2'li vardiya döngüsü (4 günlük periyot: Gündüz 08-20, Gece 20-08, İzin, İzin)
-    const CYCLE_12 = [
-        { code: "G", label: "08:00 - 20:00 (Gündüz)", hours: 12, night: 0, type: "day" },
-        { code: "N", label: "20:00 - 08:00 (Gece)", hours: 12, night: 7.5, type: "night" },
-        { code: "HT", label: "Vardiya İstirahati", hours: 0, night: 0, type: "off" },
-        { code: "HT", label: "Hafta Tatili", hours: 0, night: 0, type: "off" }
-    ];
+  const FIXED_HOLIDAYS = {
+    "01-01": "Yılbaşı",
+    "04-23": "23 Nisan",
+    "05-01": "1 Mayıs",
+    "05-19": "19 Mayıs",
+    "07-15": "15 Temmuz",
+    "08-30": "30 Ağustos",
+    "10-29": "29 Ekim"
+  };
 
-    // 3'lü vardiya döngüsü (08-16, 16-24, 24-08, İzin)
-    const CYCLE_8 = [
-        { code: "08-16", label: "08:00 - 16:00 (Gündüz)", hours: 8, night: 0, type: "day" },
-        { code: "16-24", label: "16:00 - 24:00 (Akşam)", hours: 8, night: 4, type: "night" },
-        { code: "24-08", label: "00:00 - 08:00 (Gece)", hours: 8, night: 6, type: "night" },
-        { code: "HT", label: "Hafta Tatili", hours: 0, night: 0, type: "off" }
-    ];
+  const RELIGIOUS_HOLIDAYS = {
+    "2025-03-29": "Ramazan Arefe", "2025-03-30": "Ramazan 1.Gün", "2025-03-31": "Ramazan 2.Gün", "2025-04-01": "Ramazan 3.Gün",
+    "2025-06-05": "Kurban Arefe", "2025-06-06": "Kurban 1.Gün", "2025-06-07": "Kurban 2.Gün", "2025-06-08": "Kurban 3.Gün", "2025-06-09": "Kurban 4.Gün",
+    "2026-03-19": "Ramazan Arefe", "2026-03-20": "Ramazan 1.Gün", "2026-03-21": "Ramazan 2.Gün", "2026-03-22": "Ramazan 3.Gün",
+    "2026-05-26": "Kurban Arefe", "2026-05-27": "Kurban 1.Gün", "2026-05-28": "Kurban 2.Gün", "2026-05-29": "Kurban 3.Gün", "2026-05-30": "Kurban 4.Gün",
+    "2027-03-08": "Ramazan Arefe", "2027-03-09": "Ramazan 1.Gün", "2027-03-10": "Ramazan 2.Gün", "2027-03-11": "Ramazan 3.Gün",
+    "2027-05-15": "Kurban Arefe", "2027-05-16": "Kurban 1.Gün", "2027-05-17": "Kurban 2.Gün", "2027-05-18": "Kurban 3.Gün", "2027-05-19": "Kurban 4.Gün",
+    "2028-02-26": "Ramazan Arefe", "2028-02-27": "Ramazan 1.Gün", "2028-02-28": "Ramazan 2.Gün", "2028-02-29": "Ramazan 3.Gün",
+    "2028-05-04": "Kurban Arefe", "2028-05-05": "Kurban 1.Gün", "2028-05-06": "Kurban 2.Gün", "2028-05-07": "Kurban 3.Gün", "2028-05-08": "Kurban 4.Gün"
+  };
 
-    let overrides = JSON.parse(localStorage.getItem("puantaj_overrides_v2") || "{}");
+  let state = {
+    period: "1-30",
+    system: "12",
+    meal: "yes",
+    autoMode: "auto",
+    viewMode: "calendar",
+    personName: "",
+    cycleAnchorDate: null,
+    cycleAnchorPos: 0,
+    cycle8Shift: null,
+    manualOverrides: {},
+    holidays: {}
+  };
 
-    function init() {
-        const periodSel = document.getElementById("periodMonth");
-        const now = new Date();
-        for (let i = -3; i <= 6; i++) {
-            const d = new Date(now.getFullYear(), now.getMonth() + i, 1);
-            const val = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-            const opt = document.createElement("option");
-            opt.value = val;
-            opt.textContent = `${MONTHS_TR[d.getMonth()]} ${d.getFullYear()}`;
-            if (i === 0) opt.selected = true;
-            periodSel.appendChild(opt);
-        }
+  let activeModalIndex = null;
 
-        const saved = JSON.parse(localStorage.getItem("puantaj_settings_v2") || "{}");
-        document.getElementById("shiftSystem").value = saved.shiftSystem || "12";
-        document.getElementById("refDate").value = saved.refDate || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-15`;
-        document.getElementById("periodType").value = saved.periodType || "15-14";
-        document.getElementById("noMealGiven").checked = saved.noMealGiven !== undefined ? saved.noMealGiven : true;
+  function loadState() {
+    try {
+      const saved = localStorage.getItem("nobet_puantaj_v3");
+      if (saved) {
+        state = { ...state, ...JSON.parse(saved) };
+      }
+    } catch (e) {}
+  }
 
-        populateRefSteps(saved.refStep || 0);
-        renderTable();
+  function saveState() {
+    try {
+      localStorage.setItem("nobet_puantaj_v3", JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function parseDateKey(key) {
+    const parts = key.split("-");
+    return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+  }
+
+  function formatDateKey(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function diffDaysCalendar(dateA, dateB) {
+    const utcA = Date.UTC(dateA.getFullYear(), dateA.getMonth(), dateA.getDate());
+    const utcB = Date.UTC(dateB.getFullYear(), dateB.getMonth(), dateB.getDate());
+    return Math.round((utcA - utcB) / 86400000);
+  }
+
+  function getShiftForDate(date) {
+    const key = formatDateKey(date);
+
+    if (state.manualOverrides && state.manualOverrides[key]) {
+      return normalizeShiftForSystem(state.manualOverrides[key], date);
     }
 
-    function populateRefSteps(selectedIdx = 0) {
-        const sys = document.getElementById("shiftSystem").value;
-        const stepSel = document.getElementById("refStep");
-        stepSel.innerHTML = "";
-        const list = sys === "12" ? CYCLE_12 : CYCLE_8;
-        list.forEach((item, idx) => {
-            const opt = document.createElement("option");
-            opt.value = idx;
-            opt.textContent = `${idx + 1}. Gün: ${item.label}`;
-            if (idx == selectedIdx) opt.selected = true;
-            stepSel.appendChild(opt);
+    if (state.autoMode === "auto") {
+      return getCycleShiftForDate(date);
+    }
+
+    return "OFF";
+  }
+
+  function updateAutoHint() {
+    const hintText = document.getElementById("autoHintText");
+    const anchorInfo = document.getElementById("cycleAnchorInfo");
+    const mealRule = state.system === "12"
+      ? (state.meal === "yes"
+          ? "12'li vardiyada çalışma günü × 2 hesaplanır; yemek verildiği için hafta içi <b>08-20</b> vardiyasından <b>1 gün</b> kesilir."
+          : "12'li vardiyada yemek verilmediği için her çalışma günü <b>2 gün</b> yemek parası hesaplanır.")
+      : (state.meal === "yes"
+          ? "3'lü (8 saat) vardiyada yemek verildiği için <b>0 gün</b> yemek parası hesaplanır."
+          : "3'lü (8 saat) vardiyada yemek verilmediği için her vardiya <b>1 gün</b> yemek parası hesaplanır.");
+
+    if (state.autoMode === "manual") {
+      hintText.innerHTML = `✍️ <b>Manuel Mod:</b> Seçtiğiniz vardiya yalnızca o güne işlenir. İzin/rapor sildiğinizde döngüdeki sıradaki vardiyaya dönebilirsiniz. ${mealRule}`;
+    } else if (state.system === "12") {
+      hintText.innerHTML = `⚡ <b>Sürekli 12 Saat Döngüsü:</b> Bir güne <b>08-20</b> veya <b>20-08</b> girdiğinizde; <i>08-20 → 20-08 → İzin → İzin</i> sıralaması tüm aylara yayılır. Rapor/izin girip sildiğinizde o güne sıralamadaki vardiya geri gelir. ${mealRule}`;
+    } else {
+      hintText.innerHTML = `⚡ <b>8 Saat Vardiya Döngüsü:</b> Seçtiğiniz vardiyayı hafta içi günlere uygular; rapor/izin silindiğinde döngü sırası devam eder. ${mealRule}`;
+    }
+
+    if (state.system === "12" && state.cycleAnchorDate) {
+      const shiftNames = ["08-20 Gündüz", "20-08 Gece", "1. İzin Günü", "2. İzin Günü"];
+      const d = parseDateKey(state.cycleAnchorDate);
+      const dStr = `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
+      anchorInfo.textContent = `Aktif Döngü Başlangıcı: ${dStr} (${shiftNames[state.cycleAnchorPos] || "08-20"}) → Tüm Aylara Yayılı`;
+    } else if (state.system === "8" && state.cycle8Shift) {
+      anchorInfo.textContent = `Aktif 8 Saat Vardiyası: ${state.cycle8Shift}`;
+    } else {
+      anchorInfo.textContent = `Aktif Referans Döngü: Henüz ayarlanmadı (Bir güne vardiya seçin)`;
+    }
+  }
+
+  function bindSegmented(containerId, stateKey, onChange) {
+    const container = document.getElementById(containerId);
+    const buttons = container.querySelectorAll(".seg-btn");
+    buttons.forEach(btn => {
+      btn.addEventListener("click", function() {
+        const val = this.getAttribute("data-val");
+        state[stateKey] = val;
+        buttons.forEach(b => b.classList.toggle("active", b === this));
+        saveState();
+        if (onChange) onChange(val);
+      });
+    });
+  }
+
+  function syncSegmentedUI(containerId, val) {
+    const buttons = document.querySelectorAll(`#${containerId} .seg-btn`);
+    buttons.forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-val") === val);
+    });
+  }
+
+  function getPeriodDates() {
+    const year = parseInt(document.getElementById("yearSelect").value, 10);
+    const month = parseInt(document.getElementById("monthSelect").value, 10);
+    const dates = [];
+
+    if (state.period === "1-30") {
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      for (let d = 1; d <= daysInMonth; d++) {
+        dates.push(new Date(year, month, d));
+      }
+    } else {
+      const start = new Date(year, month, 15);
+      const end = new Date(year, month + 1, 14);
+      let curr = new Date(start);
+      while (curr <= end) {
+        dates.push(new Date(curr));
+        curr.setDate(curr.getDate() + 1);
+      }
+    }
+    return dates;
+  }
+
+  function getPeriodLabelText() {
+    const year = parseInt(document.getElementById("yearSelect").value, 10);
+    const month = parseInt(document.getElementById("monthSelect").value, 10);
+    if (state.period === "1-30") {
+      return `${MONTHS_TR[month]} ${year} (1 - ${new Date(year, month + 1, 0).getDate()} ${MONTHS_TR[month]})`;
+    } else {
+      const nextMonth = (month + 1) % 12;
+      const nextYear = month === 11 ? year + 1 : year;
+      return `15 ${MONTHS_TR[month]} ${year} - 14 ${MONTHS_TR[nextMonth]} ${nextYear}`;
+    }
+  }
+
+  function getDefaultHolidayInfo(date) {
+    const key = formatDateKey(date);
+    const mmdd = key.slice(5);
+    if (RELIGIOUS_HOLIDAYS[key]) return RELIGIOUS_HOLIDAYS[key];
+    if (FIXED_HOLIDAYS[mmdd]) return FIXED_HOLIDAYS[mmdd];
+    return null;
+  }
+
+  function isHoliday(date) {
+    const key = formatDateKey(date);
+    if (typeof state.holidays[key] === "boolean") {
+      return state.holidays[key];
+    }
+    return getDefaultHolidayInfo(date) !== null;
+  }
+
+  function getCycleShiftForDate(date) {
+    if (state.system === "12" && state.cycleAnchorDate) {
+      const cycle = ["08-20", "20-08", "OFF", "OFF"];
+      const anchorDate = parseDateKey(state.cycleAnchorDate);
+      const dayDiff = diffDaysCalendar(date, anchorDate);
+      const idx = (((state.cycleAnchorPos + dayDiff) % 4) + 4) % 4;
+      return cycle[idx];
+    }
+    if (state.system === "8" && state.cycle8Shift) {
+      const dow = date.getDay();
+      const isWe = dow === 0 || dow === 6;
+      return isWe ? "OFF" : normalizeShiftForSystem(state.cycle8Shift, date);
+    }
+    return "OFF";
+  }
+
+  function getShiftOptions(date) {
+    const base = state.system === "12"
+      ? [
+          { code: "08-20", short: "08-20", label: "08:00 - 20:00 (Gündüz)" },
+          { code: "20-08", short: "20-08", label: "20:00 - 08:00 (Gece)" },
+          { code: "OFF", short: "İzin", label: "İzin / Boş" },
+          { code: "YILLIK", short: "Y.İzin", label: "Yıllık İzin" },
+          { code: "RAPOR", short: "Rapor", label: "Raporlu" }
+        ]
+      : [
+          { code: "08-16", short: "08-16", label: "08:00 - 16:00 (Gündüz)" },
+          { code: "16-24", short: "16-24", label: "16:00 - 24:00 (Akşam)" },
+          { code: "24-08", short: "24-08", label: "24:00 - 08:00 (Gece)" },
+          { code: "OFF", short: "İzin", label: "İzin / Boş" },
+          { code: "YILLIK", short: "Y.İzin", label: "Yıllık İzin" },
+          { code: "RAPOR", short: "Rapor", label: "Raporlu" }
+        ];
+
+    if (date) {
+      const key = formatDateKey(date);
+      if (state.manualOverrides && state.manualOverrides[key]) {
+        const cycleCode = getCycleShiftForDate(date);
+        const cycleLabel = cycleCode === "OFF" ? "İzin / Boş" : cycleCode;
+        base.push({
+          code: "REVERT_CYCLE",
+          short: "Döngü",
+          label: `↩️ İzin/Rapor Sil → Sıradaki Vardiya (${cycleLabel})`
         });
+      }
+    }
+    return base;
+  }
+
+  function normalizeShiftForSystem(code, date) {
+    if (!code) return "OFF";
+    const validCodes = getShiftOptions(date).map(o => o.code);
+    if (validCodes.includes(code)) return code;
+    if (state.system === "8") {
+      if (code === "08-20") return "08-16";
+      if (code === "20-08") return "24-08";
+    } else {
+      if (code === "08-16") return "08-20";
+      if (code === "16-24" || code === "24-08") return "20-08";
+    }
+    return "OFF";
+  }
+
+  function handleShiftChange(index, newCode) {
+    const dates = getPeriodDates();
+    const targetDate = dates[index];
+    const targetKey = formatDateKey(targetDate);
+
+    if (newCode === "REVERT_CYCLE") {
+      if (state.manualOverrides && state.manualOverrides[targetKey]) {
+        delete state.manualOverrides[targetKey];
+      }
+      const restored = getShiftForDate(targetDate);
+      showToast(`↩️ İzin/kayıt kaldırıldı; sıradaki vardiya (${restored === "OFF" ? "İzin" : restored}) uygulandı`);
+      updateAutoHint();
+      saveState();
+      renderAll();
+      return;
     }
 
-    function onSystemChange() {
-        populateRefSteps(0);
-        saveSettings();
-        renderTable();
-    }
-
-    function saveSettings() {
-        const settings = {
-            shiftSystem: document.getElementById("shiftSystem").value,
-            refDate: document.getElementById("refDate").value,
-            refStep: document.getElementById("refStep").value,
-            periodType: document.getElementById("periodType").value,
-            noMealGiven: document.getElementById("noMealGiven").checked
-        };
-        localStorage.setItem("puantaj_settings_v2", JSON.stringify(settings));
-    }
-
-    function getCycleShift(dateObj) {
-        const sys = document.getElementById("shiftSystem").value;
-        const list = sys === "12" ? CYCLE_12 : CYCLE_8;
-        const refStr = document.getElementById("refDate").value;
-        const refStep = parseInt(document.getElementById("refStep").value || "0", 10);
-
-        const [ry, rm, rd] = refStr.split("-").map(Number);
-        const refUTC = Date.UTC(ry, rm - 1, rd);
-        const curUTC = Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
-        const diffDays = Math.round((curUTC - refUTC) / 86400000);
-        const idx = (((diffDays + refStep) % list.length) + list.length) % list.length;
-        return list[idx];
-    }
-
-    function calculateMealCount(shiftObj, dayOfWeek, sys, noMealGiven) {
-        if (!noMealGiven) return 0;
-        if (shiftObj.hours <= 0 || shiftObj.type === "off" || shiftObj.type === "leave") return 0;
-
-        // KURAL: 2'li vardiya (12 saat) için hafta içi (Pzt-Cum: 1..5) 08:00-20:00 vardiyasında 1 yemek kesilir (1 yemek ödenir),
-        // diğer çalışma günlerinde (hafta sonu 08-20 ve tüm 20-08 gece vardiyaları) 2 yemek ödenir.
-        if (sys === "12") {
-            const isWeekday = dayOfWeek >= 1 && dayOfWeek <= 5;
-            if (shiftObj.code === "G" && isWeekday) {
-                return 1; // Hafta içi 08:00-20:00 -> 1 yemek düşülür, 1 yemek kalır
-            }
-            return 2; // Hafta sonu 08:00-20:00 ve tüm 20:00-08:00 vardiyaları -> 2 yemek
-        }
-
-        // 3'lü vardiya (8 saat): Her fiili çalışılan vardiya için 1 yemek
-        return 1;
-    }
-
-    function getDateRange() {
-        const [y, m] = document.getElementById("periodMonth").value.split("-").map(Number);
-        const pType = document.getElementById("periodType").value;
-        let start, end;
-        if (pType === "15-14") {
-            start = new Date(y, m - 1, 15);
-            end = new Date(y, m, 14);
-        } else {
-            start = new Date(y, m - 1, 1);
-            end = new Date(y, m, 0);
-        }
-        const dates = [];
-        for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-            dates.push(new Date(d));
-        }
-        return dates;
-    }
-
-    function setOverride(dateKey, val) {
-        if (!val) {
-            delete overrides[dateKey];
-        } else {
-            overrides[dateKey] = val;
-        }
-        localStorage.setItem("puantaj_overrides_v2", JSON.stringify(overrides));
-        renderTable();
-    }
-
-    function clearAllOverrides() {
-        overrides = {};
-        localStorage.removeItem("puantaj_overrides_v2");
-        renderTable();
-    }
-
-    function renderTable() {
-        const sys = document.getElementById("shiftSystem").value;
-        const noMealGiven = document.getElementById("noMealGiven").checked;
-        const dates = getDateRange();
-        const tbody = document.getElementById("puantajBody");
-        tbody.innerHTML = "";
-
-        // Bilgi kutusunu güncelle
-        const ruleInfo = document.getElementById("mealRuleInfo");
-        if (!noMealGiven) {
-            ruleInfo.innerHTML = "<strong>Yemek Kuralı:</strong> Kurum yemek verdiği için yemek parası kesintisi/ödemesi <b>0</b> olarak hesaplanır.";
-        } else if (sys === "12") {
-            ruleInfo.innerHTML = "<strong>Aktif Yemek Kuralı (2'li Vardiya):</strong> Hafta içi (Pzt-Cum) <b>08:00-20:00</b> vardiyasında 1 öğün kurum yemeği düşülerek <b>1 yemek</b>; hafta sonu 08:00-20:00 ve tüm 20:00-08:00 gece vardiyalarında <b>2 yemek</b> hesaplanır.";
-        } else {
-            ruleInfo.innerHTML = "<strong>Aktif Yemek Kuralı (3'lü Vardiya):</strong> Fiili çalışılan her 8 saatlik vardiya için <b>1 yemek</b> hesaplanır.";
-        }
-
-        const first = dates[0];
-        const last = dates[dates.length - 1];
-        document.getElementById("tableHeaderTitle").textContent =
-            `Puantaj (${first.toLocaleDateString("tr-TR")} - ${last.toLocaleDateString("tr-TR")})`;
-
-        let totalWorkDays = 0;
-        let totalHours = 0;
-        let totalNight = 0;
-        let totalMeals = 0;
-
+    if (state.autoMode === "auto") {
+      if (state.system === "12" && (newCode === "08-20" || newCode === "20-08")) {
+        state.cycleAnchorDate = targetKey;
+        state.cycleAnchorPos = newCode === "08-20" ? 0 : 1;
         dates.forEach(d => {
-            const dateKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-            const dayIdx = d.getDay();
-            const isWeekend = dayIdx === 0 || dayIdx === 6;
-
-            let shift = getCycleShift(d);
-            const manual = overrides[dateKey] || "";
-
-            if (manual) {
-                if (manual === "YI") shift = { code: "Yİ", label: "Yıllık İzin", hours: 0, night: 0, type: "leave" };
-                else if (manual === "RP") shift = { code: "RP", label: "Sağlık Raporu", hours: 0, night: 0, type: "leave" };
-                else if (manual === "MI") shift = { code: "Mİ", label: "Mazeret İzni", hours: 0, night: 0, type: "leave" };
-                else if (manual === "ID") shift = { code: "İD", label: "İdari İzin", hours: 0, night: 0, type: "leave" };
-                else if (manual === "G") shift = { code: "G", label: "08:00 - 20:00 (Manuel)", hours: 12, night: 0, type: "day" };
-                else if (manual === "N") shift = { code: "N", label: "20:00 - 08:00 (Manuel)", hours: 12, night: 7.5, type: "night" };
-                else if (manual === "HT") shift = { code: "HT", label: "Hafta Tatili (Manuel)", hours: 0, night: 0, type: "off" };
-            }
-
-            const meals = calculateMealCount(shift, dayIdx, sys, noMealGiven);
-
-            if (shift.hours > 0) {
-                totalWorkDays++;
-                totalHours += shift.hours;
-                totalNight += shift.night;
-            }
-            totalMeals += meals;
-
-            const badgeClass = shift.type === "day" ? "b-day" : shift.type === "night" ? "b-night" : shift.type === "leave" ? "b-leave" : "b-off";
-            const mealClass = meals === 2 ? "meal-2" : meals === 1 ? "meal-1" : "meal-0";
-            const mealNote = (sys === "12" && noMealGiven && shift.code === "G" && dayIdx >= 1 && dayIdx <= 5) ? " (1 Kesildi)" : "";
-
-            const tr = document.createElement("tr");
-            if (isWeekend) tr.classList.add("weekend");
-            tr.innerHTML = `
-                <td style="font-weight:600; white-space:nowrap;">${d.toLocaleDateString("tr-TR")}</td>
-                <td>${DAYS_TR[dayIdx]}</td>
-                <td><span class="badge ${badgeClass}">${shift.label}</span></td>
-                <td>${shift.hours > 0 ? shift.hours + " sa" : "-"}</td>
-                <td><span class="meal-pill ${mealClass}">${meals} Yemek${mealNote}</span></td>
-                <td>
-                    <select class="edit-select" onchange="setOverride('${dateKey}', this.value)">
-                        <option value="" ${manual === "" ? "selected" : ""}>Otomatik Döngü</option>
-                        <option value="YI" ${manual === "YI" ? "selected" : ""}>Yıllık İzin</option>
-                        <option value="RP" ${manual === "RP" ? "selected" : ""}>Raporlu</option>
-                        <option value="MI" ${manual === "MI" ? "selected" : ""}>Mazeret İzni</option>
-                        <option value="ID" ${manual === "ID" ? "selected" : ""}>İdari İzin</option>
-                        <option value="G" ${manual === "G" ? "selected" : ""}>08:00 - 20:00 Ekle</option>
-                        <option value="N" ${manual === "N" ? "selected" : ""}>20:00 - 08:00 Ekle</option>
-                        <option value="HT" ${manual === "HT" ? "selected" : ""}>Hafta Tatili</option>
-                    </select>
-                    ${manual ? `<button class="reset-btn" title="Manuel kaydı sil ve döngüye dön" onclick="setOverride('${dateKey}', '')">Sil</button>` : ""}
-                </td>
-            `;
-            tbody.appendChild(tr);
+          delete state.manualOverrides[formatDateKey(d)];
         });
-
-        document.getElementById("statWorkDays").textContent = totalWorkDays;
-        document.getElementById("statTotalHours").textContent = totalHours + " sa";
-        document.getElementById("statNightHours").textContent = totalNight + " sa";
-        document.getElementById("statMealCount").textContent = totalMeals;
-    }
-
-    function exportExcel() {
-        const rows = [["Tarih", "Gün", "Vardiya / Durum", "Çalışma Saati", "Yemek Adedi"]];
-        document.querySelectorAll("#puantajBody tr").forEach(tr => {
-            const tds = tr.querySelectorAll("td");
-            rows.push([
-                tds[0].innerText.trim(),
-                tds[1].innerText.trim(),
-                tds[2].innerText.trim(),
-                tds[3].innerText.trim(),
-                tds[4].innerText.trim()
-            ]);
+        showToast("⚡ 12 Saat döngüsü ayarlandı; sonraki aylara da devam eder");
+      } else if (state.system === "8" && (newCode === "08-16" || newCode === "16-24" || newCode === "24-08")) {
+        state.cycle8Shift = newCode;
+        dates.forEach(d => {
+          delete state.manualOverrides[formatDateKey(d)];
         });
-        rows.push([]);
-        rows.push(["Toplam Çalışılan Gün", document.getElementById("statWorkDays").innerText]);
-        rows.push(["Toplam Çalışma Saati", document.getElementById("statTotalHours").innerText]);
-        rows.push(["Toplam Gece Saati", document.getElementById("statNightHours").innerText]);
-        rows.push(["Toplam Yemek Adedi", document.getElementById("statMealCount").innerText]);
-
-        const ws = XLSX.utils.aoa_to_sheet(rows);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Puantaj");
-        XLSX.writeFile(wb, "Vardiya_Puantaj_Cizelgesi.xlsx");
+        showToast("⚡ 8 Saat vardiya düzeni ayarlandı");
+      } else {
+        state.manualOverrides[targetKey] = newCode;
+      }
+    } else {
+      state.manualOverrides[targetKey] = newCode;
     }
 
-    function exportPDF() {
-        const element = document.getElementById("printArea");
-        const opt = {
-            margin: 8,
-            filename: "Vardiya_Puantaj_Cizelgesi.pdf",
-            image: { type: "jpeg", quality: 0.98 },
-            html2canvas: { scale: 2 },
-            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
-        };
-        html2pdf().set(opt).from(element).save();
+    updateAutoHint();
+    saveState();
+    renderAll();
+  }
+
+  function calcDayMetrics(shiftCode, hol, date) {
+    let worked = false;
+    let totalHours = 0;
+    let nightHours = 0;
+    let meals = 0;
+    let road = 0;
+    const dow = date ? date.getDay() : 1;
+    const isWeekday = dow >= 1 && dow <= 5;
+
+    if (state.system === "12") {
+      if (shiftCode === "08-20") {
+        worked = true;
+        totalHours = 12;
+        nightHours = 0;
+      } else if (shiftCode === "20-08") {
+        worked = true;
+        totalHours = 12;
+        nightHours = 11;
+      }
+      if (worked) {
+        road = 1;
+        // 12'li vardiyada çalışma günü x 2; yemek veriliyorsa hafta içi 08-20 vardiyasından 1 kesilir
+        meals = 2;
+        if (state.meal === "yes" && shiftCode === "08-20" && isWeekday) {
+          meals = Math.max(0, meals - 1);
+        }
+      }
+    } else {
+      if (shiftCode === "08-16") {
+        worked = true;
+        totalHours = 8;
+        nightHours = 0;
+      } else if (shiftCode === "16-24") {
+        worked = true;
+        totalHours = 8;
+        nightHours = 4;
+      } else if (shiftCode === "24-08") {
+        worked = true;
+        totalHours = 8;
+        nightHours = 7.5;
+      }
+      if (worked) {
+        road = 1;
+        meals = state.meal === "yes" ? 0 : 1;
+      }
     }
 
+    return {
+      worked,
+      totalHours,
+      nightHours,
+      meals,
+      road,
+      holidayWorked: worked && hol ? 1 : 0,
+      holidayHours: worked && hol ? totalHours : 0
+    };
+  }
+
+  function computePeriodSummary(dates) {
+    let totalDays = 0;
+    let totalHours = 0;
+    let totalNight = 0;
+    let totalMeals = 0;
+    let totalRoad = 0;
+    let totalHolDays = 0;
+    let totalHolHours = 0;
+
+    dates.forEach(date => {
+      const shiftCode = getShiftForDate(date);
+      const hol = isHoliday(date);
+      const m = calcDayMetrics(shiftCode, hol, date);
+
+      if (m.worked) totalDays++;
+      totalHours += m.totalHours;
+      totalNight += m.nightHours;
+      totalMeals += m.meals;
+      totalRoad += m.road;
+      totalHolDays += m.holidayWorked;
+      totalHolHours += m.holidayHours;
+    });
+
+    return { totalDays, totalHours, totalNight, totalMeals, totalRoad, totalHolDays, totalHolHours };
+  }
+
+  function renderCalendar(dates) {
+    const grid = document.getElementById("calendarGrid");
+    grid.innerHTML = "";
+
+    const year = parseInt(document.getElementById("yearSelect").value, 10);
+    const month = parseInt(document.getElementById("monthSelect").value, 10);
+    document.getElementById("calPeriodTitle").textContent =
+      state.period === "1-30"
+        ? `${MONTHS_TR[month]} ${year} Nöbet Takvimi`
+        : `15 ${MONTHS_TR[month]} - 14 ${MONTHS_TR[(month + 1) % 12]} Takvimi`;
+
+    DAYS_SHORT.forEach((d, idx) => {
+      const el = document.createElement("div");
+      el.className = "cal-weekday";
+      if (idx >= 5) {
+        el.style.color = "#b45309";
+        el.style.background = "#fef08a";
+        el.style.borderRadius = "6px";
+      }
+      el.textContent = d;
+      grid.appendChild(el);
+    });
+
+    const firstDow = (dates[0].getDay() + 6) % 7;
+    for (let i = 0; i < firstDow; i++) {
+      const empty = document.createElement("div");
+      empty.className = "cal-cell empty";
+      grid.appendChild(empty);
+    }
+
+    dates.forEach((date, idx) => {
+      const options = getShiftOptions(date);
+      const dow = date.getDay();
+      const isWeekend = dow === 0 || dow === 6;
+      const hol = isHoliday(date);
+      const holName = getDefaultHolidayInfo(date);
+      const shiftCode = getShiftForDate(date);
+      const optObj = options.find(o => o.code === shiftCode) || options[0];
+
+      const cell = document.createElement("div");
+      cell.className = "cal-cell";
+      if (isWeekend) cell.classList.add("is-weekend");
+      if (hol) cell.classList.add("is-holiday");
+
+      if (shiftCode === "08-20" || shiftCode === "08-16") cell.classList.add("c-day");
+      else if (shiftCode === "16-24") cell.classList.add("c-evening");
+      else if (shiftCode === "20-08" || shiftCode === "24-08") cell.classList.add("c-night");
+      else if (shiftCode === "YILLIK") cell.classList.add("c-leave");
+      else cell.classList.add("c-off");
+
+      const monTag = state.period === "15-14" ? MONTHS_TR[date.getMonth()].slice(0, 3) : "";
+
+      cell.innerHTML = `
+        <div class="cal-top">
+          <span class="cal-day-num">${date.getDate()}</span>
+          <span class="cal-mon-tag">${monTag}</span>
+        </div>
+        ${hol ? `<div class="cal-hol-dot">${holName || "Tatil"}</div>` : ""}
+        <div class="cal-shift-badge">${optObj.short}${(state.manualOverrides && state.manualOverrides[formatDateKey(date)]) ? " *" : ""}</div>
+      `;
+
+      cell.addEventListener("click", () => openDayModal(idx));
+      grid.appendChild(cell);
+    });
+  }
+
+  function renderList(dates) {
+    const tbody = document.getElementById("scheduleBody");
+    tbody.innerHTML = "";
+
+    dates.forEach((date, idx) => {
+      const options = getShiftOptions(date);
+      const key = formatDateKey(date);
+      const dayOfWeek = date.getDay();
+      const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+      const hol = isHoliday(date);
+      const holName = getDefaultHolidayInfo(date);
+      const shiftCode = getShiftForDate(date);
+
+      const tr = document.createElement("tr");
+      if (isWeekend) tr.classList.add("is-weekend");
+      if (hol) tr.classList.add("is-holiday");
+
+      if (shiftCode === "08-20" || shiftCode === "08-16") tr.classList.add("shift-day");
+      else if (shiftCode === "16-24") tr.classList.add("shift-evening");
+      else if (shiftCode === "20-08" || shiftCode === "24-08") tr.classList.add("shift-night");
+
+      const tdDate = document.createElement("td");
+      const dateStr = `${String(date.getDate()).padStart(2, "0")}.${String(date.getMonth() + 1).padStart(2, "0")}.${date.getFullYear()}`;
+      let badges = "";
+      if (isWeekend) badges += `<span class="badge badge-we">H.Sonu</span>`;
+      if (hol) badges += `<span class="badge badge-hol">${holName || "Tatil"}</span>`;
+
+      tdDate.innerHTML = `
+        <div class="date-cell">
+          <span class="date-main">${dateStr}</span>
+          <span class="date-sub">${DAYS_TR[dayOfWeek]} ${badges}</span>
+        </div>
+      `;
+
+      const tdShift = document.createElement("td");
+      const sel = document.createElement("select");
+      const cleanCode = shiftCode.replace("-", "");
+      sel.className = `shift-select s-${cleanCode}`;
+      options.forEach(opt => {
+        const o = document.createElement("option");
+        o.value = opt.code;
+        o.textContent = opt.label;
+        if (opt.code === shiftCode) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", (e) => handleShiftChange(idx, e.target.value));
+      tdShift.appendChild(sel);
+
+      const tdHol = document.createElement("td");
+      tdHol.className = "center";
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.className = "hol-check";
+      chk.checked = hol;
+      chk.addEventListener("change", (e) => {
+        state.holidays[key] = e.target.checked;
+        saveState();
+        renderAll();
+      });
+      tdHol.appendChild(chk);
+
+      const m = calcDayMetrics(shiftCode, hol, date);
+      const tdMetric = document.createElement("td");
+      tdMetric.className = "center";
+      if (m.worked) {
+        tdMetric.innerHTML = `
+          <div class="metrics-pill">${m.totalHours} Saat ${m.nightHours > 0 ? `(${m.nightHours} Saat Gece)` : ""}</div>
+          <div class="metrics-sub">${m.meals} Gün Yemek • 1 Yol</div>
+        `;
+      } else {
+        tdMetric.innerHTML = `<span class="metrics-sub">-</span>`;
+      }
+
+      tr.appendChild(tdDate);
+      tr.appendChild(tdShift);
+      tr.appendChild(tdHol);
+      tr.appendChild(tdMetric);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderAll() {
+    const dates = getPeriodDates();
+    renderCalendar(dates);
+    renderList(dates);
+    recalculateTotals(dates);
+  }
+
+  function recalculateTotals(datesParam) {
+    const dates = datesParam || getPeriodDates();
+    const s = computePeriodSummary(dates);
+
+    document.getElementById("sumDays").textContent = s.totalDays;
+    document.getElementById("sumTotalHours").textContent = s.totalHours;
+    document.getElementById("sumNightHours").textContent = s.totalNight;
+    document.getElementById("sumMeals").textContent = s.totalMeals;
+    document.getElementById("sumRoad").textContent = s.totalRoad;
+    document.getElementById("sumHoliday").textContent = s.totalHolDays;
+
+    document.getElementById("tblDays").textContent = `${s.totalDays} Gün`;
+    document.getElementById("tblRoad").textContent = `${s.totalRoad} Gün`;
+    document.getElementById("tblMeals").textContent = `${s.totalMeals} Gün`;
+    document.getElementById("tblNight").textContent = `${s.totalNight} Saat`;
+    document.getElementById("tblHolidayDays").textContent = `${s.totalHolDays} Gün`;
+    document.getElementById("tblHolidayHours").textContent = `${s.totalHolHours} Saat`;
+    document.getElementById("tblTotalHours").textContent = `${s.totalHours} Saat`;
+  }
+
+  function exportMonthlyExcel() {
+    const dates = getPeriodDates();
+    const s = computePeriodSummary(dates);
+    const pName = (state.personName || "Personel").trim();
+    const periodText = getPeriodLabelText();
+    const sysText = state.system === "12" ? "12 Saat (2'li Vardiya)" : "8 Saat (3'lü Vardiya)";
+    const mealText = state.meal === "yes" ? "Veriliyor" : "Verilmiyor";
+
+    let rowsHtml = "";
+    dates.forEach(date => {
+      const dateStr = `${String(date.getDate()).padStart(2, "0")}.${String(date.getMonth() + 1).padStart(2, "0")}.${date.getFullYear()}`;
+      const dayName = DAYS_TR[date.getDay()];
+      const isWe = date.getDay() === 0 || date.getDay() === 6;
+      const hol = isHoliday(date);
+      const holInfo = getDefaultHolidayInfo(date);
+      const shiftCode = getShiftForDate(date);
+      const m = calcDayMetrics(shiftCode, hol, date);
+
+      let bg = "#ffffff";
+      if (hol) bg = "#fee2e2";
+      else if (isWe) bg = "#fef08a";
+      else if (shiftCode === "08-20" || shiftCode === "08-16") bg = "#dbeafe";
+      else if (shiftCode === "16-24") bg = "#ffedd5";
+      else if (shiftCode === "20-08" || shiftCode === "24-08") bg = "#e0e7ff";
+
+      const dayType = hol ? `Resmi Tatil (${holInfo || "Tatil"})` : (isWe ? "Hafta Sonu" : "Hafta İçi");
+
+      rowsHtml += `
+        <tr style="background-color:${bg};">
+          <td>${dateStr}</td>
+          <td>${dayName}</td>
+          <td>${dayType}</td>
+          <td style="font-weight:bold;">${shiftCode === "OFF" ? "İzin / Boş" : (shiftCode === "YILLIK" ? "Yıllık İzin" : shiftCode)}</td>
+          <td style="text-align:center;">${m.worked ? 1 : 0}</td>
+          <td style="text-align:center;">${m.totalHours}</td>
+          <td style="text-align:center;">${m.nightHours}</td>
+          <td style="text-align:center;">${m.meals}</td>
+          <td style="text-align:center;">${m.road}</td>
+          <td style="text-align:center;">${m.holidayHours}</td>
+        </tr>
+      `;
+    });
+
+    const excelHtml = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office"
+            xmlns:x="urn:schemas-microsoft-com:office:excel"
+            xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="UTF-8"></head>
+      <body>
+        <table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse; font-family:Arial, sans-serif; font-size:12px;">
+          <tr>
+            <th colspan="10" style="background:#1e3a8a; color:#ffffff; font-size:15px; padding:10px;">
+              AYLIK NÖBET VE PUANTAJ ÇİZELGESİ
+            </th>
+          </tr>
+          <tr>
+            <td colspan="2"><b>Personel:</b></td>
+            <td colspan="3">${pName}</td>
+            <td colspan="2"><b>Dönem:</b></td>
+            <td colspan="3">${periodText}</td>
+          </tr>
+          <tr>
+            <td colspan="2"><b>Vardiya Sistemi:</b></td>
+            <td colspan="3">${sysText}</td>
+            <td colspan="2"><b>Yemek Durumu:</b></td>
+            <td colspan="3">${mealText}</td>
+          </tr>
+          <tr><td colspan="10"></td></tr>
+          <tr style="background:#e2e8f0; font-weight:bold;">
+            <th>Tarih</th>
+            <th>Gün</th>
+            <th>Gün Türü</th>
+            <th>Vardiya</th>
+            <th>İşe Gelinen Gün</th>
+            <th>Çalışma Saati</th>
+            <th>Gece Saati</th>
+            <th>Yemek Parası (Gün)</th>
+            <th>Yol (Gün)</th>
+            <th>Resmi Tatil Saati</th>
+          </tr>
+          ${rowsHtml}
+          <tr style="background:#dbeafe; font-weight:bold;">
+            <td colspan="4" style="text-align:right;">DÖNEM TOPLAMI:</td>
+            <td style="text-align:center;">${s.totalDays} Gün</td>
+            <td style="text-align:center;">${s.totalHours} Saat</td>
+            <td style="text-align:center;">${s.totalNight} Saat</td>
+            <td style="text-align:center;">${s.totalMeals} Gün</td>
+            <td style="text-align:center;">${s.totalRoad} Gün</td>
+            <td style="text-align:center;">${s.totalHolHours} Saat (${s.totalHolDays} Gün)</td>
+          </tr>
+        </table>
+      </body>
+      </html>
+    `;
+
+    const year = document.getElementById("yearSelect").value;
+    const monthIdx = parseInt(document.getElementById("monthSelect").value, 10);
+    const safeMonth = MONTHS_TR[monthIdx].toLowerCase().replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c").replace(/ı/g,"i");
+    const fileName = `puantaj_${safeMonth}_${year}.xls`;
+
+    const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`📥 ${fileName} indirildi`);
+  }
+
+  function exportMonthlyPrint() {
+    const pName = (state.personName || "Personel").trim();
+    const periodText = getPeriodLabelText();
+    const sysText = state.system === "12" ? "12 Saat (2'li Vardiya)" : "8 Saat (3'lü Vardiya)";
+    const printHeader = document.getElementById("printHeaderInfo");
+    printHeader.innerHTML = `
+      <h2 style="font-size:16px; margin-bottom:4px;">AYLIK NÖBET VE PUANTAJ ÇİZELGESİ</h2>
+      <div style="font-size:12px;"><b>Personel:</b> ${pName} &nbsp;|&nbsp; <b>Dönem:</b> ${periodText} &nbsp;|&nbsp; <b>Sistem:</b> ${sysText}</div>
+    `;
+    window.print();
+  }
+
+  function shareMonthlySummary() {
+    const dates = getPeriodDates();
+    const s = computePeriodSummary(dates);
+    const pName = (state.personName || "Personel").trim();
+    const periodText = getPeriodLabelText();
+
+    let lines = [
+      `📅 *AYLIK PUANTAJ ÖZETİ*`,
+      `👤 Personel: ${pName}`,
+      `🗓️ Dönem: ${periodText}`,
+      `⏱️ Sistem: ${state.system === "12" ? "12 Saat (2'li)" : "8 Saat (3'lü)"}`,
+      `------------------------`,
+      `✅ İşe Gelinen Gün: ${s.totalDays} Gün`,
+      `🕒 Toplam Çalışma: ${s.totalHours} Saat`,
+      `🌙 Gece Çalışması: ${s.totalNight} Saat`,
+      `🍽️ Yemek Parası: ${s.totalMeals} Gün`,
+      `🚌 Yol Parası: ${s.totalRoad} Gün`,
+      `🇹🇷 Resmi Tatil Çalışması: ${s.totalHolDays} Gün (${s.totalHolHours} Saat)`,
+      `------------------------`,
+      `📋 *Çalışılan Günler:*`
+    ];
+
+    dates.forEach(date => {
+      const shiftCode = getShiftForDate(date);
+      if (shiftCode !== "OFF" && shiftCode !== "YILLIK" && shiftCode !== "RAPOR") {
+        const dStr = `${String(date.getDate()).padStart(2, "0")}.${String(date.getMonth() + 1).padStart(2, "0")}`;
+        const holTag = isHoliday(date) ? " [Tatil]" : "";
+        lines.push(`• ${dStr} (${DAYS_TR[date.getDay()].slice(0,3)}): ${shiftCode}${holTag}`);
+      }
+    });
+
+    const text = lines.join("\n");
+
+    if (navigator.share) {
+      navigator.share({
+        title: `${periodText} Puantaj Özeti`,
+        text: text
+      }).catch(() => {});
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast("📋 Aylık puantaj özeti panoya kopyalandı!");
+      });
+    } else {
+      alert(text);
+    }
+  }
+
+  function openDayModal(idx) {
+    activeModalIndex = idx;
+    const dates = getPeriodDates();
+    const date = dates[idx];
+    const dateStr = `${date.getDate()} ${MONTHS_TR[date.getMonth()]} ${date.getFullYear()} - ${DAYS_TR[date.getDay()]}`;
+
+    document.getElementById("modalDateTitle").textContent = dateStr;
+    document.getElementById("modalHolCheck").checked = isHoliday(date);
+
+    const optContainer = document.getElementById("modalOptions");
+    optContainer.innerHTML = "";
+    const options = getShiftOptions(date);
+    const currentShift = getShiftForDate(date);
+
+    options.forEach(opt => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "modal-opt-btn";
+      if (opt.code === currentShift) {
+        btn.style.background = "#dbeafe";
+        btn.style.borderColor = "#1d4ed8";
+        btn.style.color = "#1e3a8a";
+      }
+      btn.textContent = opt.label;
+      btn.addEventListener("click", () => {
+        closeDayModal();
+        handleShiftChange(idx, opt.code);
+      });
+      optContainer.appendChild(btn);
+    });
+
+    document.getElementById("dayModal").classList.add("open");
+  }
+
+  function closeDayModal() {
+    document.getElementById("dayModal").classList.remove("open");
+    activeModalIndex = null;
+  }
+
+  function setViewMode(mode) {
+    state.viewMode = mode;
+    saveState();
+    const calView = document.getElementById("calendarView");
+    const listView = document.getElementById("listView");
+    const btnCal = document.getElementById("btnViewCal");
+    const btnList = document.getElementById("btnViewList");
+
+    if (mode === "calendar") {
+      calView.style.display = "block";
+      listView.style.display = "none";
+      btnCal.classList.add("active");
+      btnList.classList.remove("active");
+    } else {
+      calView.style.display = "none";
+      listView.style.display = "block";
+      btnCal.classList.remove("active");
+      btnList.classList.add("active");
+    }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function init() {
+    loadState();
+
+    const now = new Date();
+    const monthSel = document.getElementById("monthSelect");
+    const yearSel = document.getElementById("yearSelect");
+
+    MONTHS_TR.forEach((m, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = m;
+      if (idx === now.getMonth()) opt.selected = true;
+      monthSel.appendChild(opt);
+    });
+
+    for (let y = 2024; y <= 2035; y++) {
+      const opt = document.createElement("option");
+      opt.value = y;
+      opt.textContent = y;
+      if (y === now.getFullYear()) opt.selected = true;
+      yearSel.appendChild(opt);
+    }
+
+    monthSel.addEventListener("change", renderAll);
+    yearSel.addEventListener("change", renderAll);
+
+    const nameInput = document.getElementById("personName");
+    nameInput.value = state.personName || "";
+    nameInput.addEventListener("input", () => {
+      state.personName = nameInput.value;
+      saveState();
+    });
+
+    bindSegmented("periodSeg", "period", () => renderAll());
+    bindSegmented("systemSeg", "system", () => {
+      updateAutoHint();
+      renderAll();
+    });
+    bindSegmented("mealSeg", "meal", () => renderAll());
+    bindSegmented("autoSeg", "autoMode", () => {
+      updateAutoHint();
+      renderAll();
+    });
+
+    syncSegmentedUI("periodSeg", state.period);
+    syncSegmentedUI("systemSeg", state.system);
+    syncSegmentedUI("mealSeg", state.meal);
+    syncSegmentedUI("autoSeg", state.autoMode);
+    updateAutoHint();
+
+    document.getElementById("btnViewCal").addEventListener("click", () => setViewMode("calendar"));
+    document.getElementById("btnViewList").addEventListener("click", () => setViewMode("list"));
+    setViewMode(state.viewMode || "calendar");
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeDayModal);
+    document.getElementById("dayModal").addEventListener("click", (e) => {
+      if (e.target.id === "dayModal") closeDayModal();
+    });
+
+    document.getElementById("btnInstallGuide").addEventListener("click", () => {
+      document.getElementById("installModal").classList.add("open");
+    });
+    document.getElementById("closeInstallBtn").addEventListener("click", () => {
+      document.getElementById("installModal").classList.remove("open");
+    });
+    document.getElementById("installModal").addEventListener("click", (e) => {
+      if (e.target.id === "installModal") document.getElementById("installModal").classList.remove("open");
+    });
+
+    document.getElementById("modalHolCheck").addEventListener("change", (e) => {
+      if (activeModalIndex === null) return;
+      const dates = getPeriodDates();
+      const key = formatDateKey(dates[activeModalIndex]);
+      state.holidays[key] = e.target.checked;
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      state.cycleAnchorDate = null;
+      state.cycleAnchorPos = 0;
+      state.cycle8Shift = null;
+      state.manualOverrides = {};
+      saveState();
+      updateAutoHint();
+      renderAll();
+      showToast("Döngü ve vardiya kayıtları sıfırlandı");
+    });
+
+    document.getElementById("btnExportExcel").addEventListener("click", exportMonthlyExcel);
+    document.getElementById("btnExportPrint").addEventListener("click", exportMonthlyPrint);
+    document.getElementById("btnShareSummary").addEventListener("click", shareMonthlySummary);
+
+    renderAll();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
     init();
+  }
+})();
 </script>
 </body>
 </html>
