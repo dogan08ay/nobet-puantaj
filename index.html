@@ -607,6 +607,7 @@
     color: var(--primary);
   }
 
+  /* Export Action Buttons */
   .export-bar {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -726,6 +727,7 @@
     transform: translateX(-50%) translateY(0);
   }
 
+  /* Yazdırma / PDF Görünümü */
   @media print {
     body {
       background: #fff !important;
@@ -782,6 +784,7 @@
 </div>
 
 <div class="container">
+  <!-- Yazdırma / PDF Başlığı (Sadece çıktı alınırken görünür) -->
   <div class="print-header-info" id="printHeaderInfo"></div>
 
   <div class="card">
@@ -859,7 +862,7 @@
     </div>
     <div class="stat-card">
       <div class="stat-val meal" id="sumMeals">0</div>
-      <div class="stat-label">Yemek (Öğün)</div>
+      <div class="stat-label">Yemek Parası (Gün)</div>
     </div>
     <div class="stat-card">
       <div class="stat-val road" id="sumRoad">0</div>
@@ -917,8 +920,8 @@
           <td class="footer-val" id="tblRoad">0 Gün</td>
         </tr>
         <tr>
-          <td>Yemek Öğün Sayısı</td>
-          <td class="footer-val" id="tblMeals">0 Öğün</td>
+          <td>Yemek Parası Günü</td>
+          <td class="footer-val" id="tblMeals">0 Gün</td>
         </tr>
         <tr>
           <td>Gece Çalışması Saati</td>
@@ -939,6 +942,7 @@
       </tbody>
     </table>
 
+    <!-- Aylık Puantaj Dışa Aktarma Butonları -->
     <div class="export-bar">
       <button type="button" class="btn-export btn-excel" id="btnExportExcel">
         📥 Excel (.xls) İndir
@@ -956,6 +960,7 @@
 <div style="text-align:center; font-size:0.72rem; color:#64748b; margin-top:8px;">Canlı Bağlantı: <a href="https://dogan08ay.github.io/nobet-puantaj/" style="color:#1d4ed8; font-weight:700; text-decoration:none;">https://dogan08ay.github.io/nobet-puantaj/</a></div>
 </div>
 
+<!-- Takvim Gün Düzenleme Modalı -->
 <div class="modal-backdrop" id="dayModal">
   <div class="modal-sheet">
     <div class="modal-title">
@@ -970,6 +975,7 @@
   </div>
 </div>
 
+<!-- Ana Ekran / Uygulama Rehberi Modalı -->
 <div class="modal-backdrop" id="installModal">
   <div class="modal-sheet">
     <div class="modal-title">
@@ -1071,22 +1077,11 @@
     const key = formatDateKey(date);
 
     if (state.manualOverrides && state.manualOverrides[key]) {
-      return normalizeShiftForSystem(state.manualOverrides[key]);
+      return normalizeShiftForSystem(state.manualOverrides[key], date);
     }
 
     if (state.autoMode === "auto") {
-      if (state.system === "12" && state.cycleAnchorDate) {
-        const cycle = ["08-20", "20-08", "OFF", "OFF"];
-        const anchorDate = parseDateKey(state.cycleAnchorDate);
-        const dayDiff = diffDaysCalendar(date, anchorDate);
-        const idx = (((state.cycleAnchorPos + dayDiff) % 4) + 4) % 4;
-        return cycle[idx];
-      }
-      if (state.system === "8" && state.cycle8Shift) {
-        const dow = date.getDay();
-        const isWe = dow === 0 || dow === 6;
-        return isWe ? "OFF" : normalizeShiftForSystem(state.cycle8Shift);
-      }
+      return getCycleShiftForDate(date);
     }
 
     return "OFF";
@@ -1095,13 +1090,16 @@
   function updateAutoHint() {
     const hintText = document.getElementById("autoHintText");
     const anchorInfo = document.getElementById("cycleAnchorInfo");
+    const mealRule = state.meal === "yes"
+      ? "Yemek verildiği için <b>0 gün</b> yemek parası hesaplanır."
+      : "Yemek verilmediği için çalışılan her vardiya <b>1 gün</b> yemek parası hesaplanır.";
 
     if (state.autoMode === "manual") {
-      hintText.innerHTML = `✍️ <b>Manuel Mod:</b> Seçtiğiniz vardiya yalnızca o güne işlenir, diğer günleri ve ayları etkilemez.`;
+      hintText.innerHTML = `✍️ <b>Manuel Mod:</b> Seçtiğiniz vardiya yalnızca o güne işlenir. İzin/rapor sildiğinizde döngüdeki sıradaki vardiyaya dönebilirsiniz. ${mealRule}`;
     } else if (state.system === "12") {
-      hintText.innerHTML = `⚡ <b>Sürekli 12 Saat Döngüsü:</b> Bir güne <b>08-20</b> veya <b>20-08</b> girdiğinizde; <i>1. Gün 08-20 → 2. Gün 20-08 → 3. Gün İzin → 4. Gün İzin</i> döngüsü seçtiğiniz ay dahil <b>tüm sonraki ve önceki aylara</b> kesintisiz devam eder.`;
+      hintText.innerHTML = `⚡ <b>Sürekli 12 Saat Döngüsü:</b> Bir güne <b>08-20</b> veya <b>20-08</b> girdiğinizde; <i>08-20 → 20-08 → İzin → İzin</i> sıralaması tüm aylara yayılır. Rapor/izin girip sildiğinizde o güne sıralamadaki vardiya geri gelir. ${mealRule}`;
     } else {
-      hintText.innerHTML = `⚡ <b>8 Saat Vardiya Döngüsü:</b> Seçtiğiniz vardiyayı hafta içi günlere otomatik uygular.`;
+      hintText.innerHTML = `⚡ <b>8 Saat Vardiya Döngüsü:</b> Seçtiğiniz vardiyayı hafta içi günlere uygular; rapor/izin silindiğinde döngü sırası devam eder. ${mealRule}`;
     }
 
     if (state.system === "12" && state.cycleAnchorDate) {
@@ -1187,30 +1185,58 @@
     return getDefaultHolidayInfo(date) !== null;
   }
 
-  function getShiftOptions() {
-    if (state.system === "12") {
-      return [
-        { code: "OFF", short: "İzin", label: "İzin / Boş" },
-        { code: "08-20", short: "08-20", label: "08:00 - 20:00 (Gündüz)" },
-        { code: "20-08", short: "20-08", label: "20:00 - 08:00 (Gece)" },
-        { code: "YILLIK", short: "Y.İzin", label: "Yıllık İzin" },
-        { code: "RAPOR", short: "Rapor", label: "Raporlu" }
-      ];
-    } else {
-      return [
-        { code: "OFF", short: "İzin", label: "İzin / Boş" },
-        { code: "08-16", short: "08-16", label: "08:00 - 16:00 (Gündüz)" },
-        { code: "16-24", short: "16-24", label: "16:00 - 24:00 (Akşam)" },
-        { code: "24-08", short: "24-08", label: "24:00 - 08:00 (Gece)" },
-        { code: "YILLIK", short: "Y.İzin", label: "Yıllık İzin" },
-        { code: "RAPOR", short: "Rapor", label: "Raporlu" }
-      ];
+  function getCycleShiftForDate(date) {
+    if (state.system === "12" && state.cycleAnchorDate) {
+      const cycle = ["08-20", "20-08", "OFF", "OFF"];
+      const anchorDate = parseDateKey(state.cycleAnchorDate);
+      const dayDiff = diffDaysCalendar(date, anchorDate);
+      const idx = (((state.cycleAnchorPos + dayDiff) % 4) + 4) % 4;
+      return cycle[idx];
     }
+    if (state.system === "8" && state.cycle8Shift) {
+      const dow = date.getDay();
+      const isWe = dow === 0 || dow === 6;
+      return isWe ? "OFF" : normalizeShiftForSystem(state.cycle8Shift, date);
+    }
+    return "OFF";
   }
 
-  function normalizeShiftForSystem(code) {
+  function getShiftOptions(date) {
+    const base = state.system === "12"
+      ? [
+          { code: "08-20", short: "08-20", label: "08:00 - 20:00 (Gündüz)" },
+          { code: "20-08", short: "20-08", label: "20:00 - 08:00 (Gece)" },
+          { code: "OFF", short: "İzin", label: "İzin / Boş" },
+          { code: "YILLIK", short: "Y.İzin", label: "Yıllık İzin" },
+          { code: "RAPOR", short: "Rapor", label: "Raporlu" }
+        ]
+      : [
+          { code: "08-16", short: "08-16", label: "08:00 - 16:00 (Gündüz)" },
+          { code: "16-24", short: "16-24", label: "16:00 - 24:00 (Akşam)" },
+          { code: "24-08", short: "24-08", label: "24:00 - 08:00 (Gece)" },
+          { code: "OFF", short: "İzin", label: "İzin / Boş" },
+          { code: "YILLIK", short: "Y.İzin", label: "Yıllık İzin" },
+          { code: "RAPOR", short: "Rapor", label: "Raporlu" }
+        ];
+
+    if (date) {
+      const key = formatDateKey(date);
+      if (state.manualOverrides && state.manualOverrides[key]) {
+        const cycleCode = getCycleShiftForDate(date);
+        const cycleLabel = cycleCode === "OFF" ? "İzin / Boş" : cycleCode;
+        base.push({
+          code: "REVERT_CYCLE",
+          short: "Döngü",
+          label: `↩️ İzin/Rapor Sil → Sıradaki Vardiya (${cycleLabel})`
+        });
+      }
+    }
+    return base;
+  }
+
+  function normalizeShiftForSystem(code, date) {
     if (!code) return "OFF";
-    const validCodes = getShiftOptions().map(o => o.code);
+    const validCodes = getShiftOptions(date).map(o => o.code);
     if (validCodes.includes(code)) return code;
     if (state.system === "8") {
       if (code === "08-20") return "08-16";
@@ -1226,6 +1252,18 @@
     const dates = getPeriodDates();
     const targetDate = dates[index];
     const targetKey = formatDateKey(targetDate);
+
+    if (newCode === "REVERT_CYCLE") {
+      if (state.manualOverrides && state.manualOverrides[targetKey]) {
+        delete state.manualOverrides[targetKey];
+      }
+      const restored = getShiftForDate(targetDate);
+      showToast(`↩️ İzin/kayıt kaldırıldı; sıradaki vardiya (${restored === "OFF" ? "İzin" : restored}) uygulandı`);
+      updateAutoHint();
+      saveState();
+      renderAll();
+      return;
+    }
 
     if (state.autoMode === "auto") {
       if (state.system === "12" && (newCode === "08-20" || newCode === "20-08")) {
@@ -1259,8 +1297,6 @@
     let nightHours = 0;
     let meals = 0;
     let road = 0;
-    const dow = date ? date.getDay() : 1;
-    const isWeekday = dow >= 1 && dow <= 5;
 
     if (state.system === "12") {
       if (shiftCode === "08-20") {
@@ -1274,11 +1310,7 @@
       }
       if (worked) {
         road = 1;
-        if (state.meal === "yes") {
-          meals = 2;
-        } else {
-          meals = (shiftCode === "08-20" && isWeekday) ? 1 : 2;
-        }
+        meals = state.meal === "no" ? 1 : 0;
       }
     } else {
       if (shiftCode === "08-16") {
@@ -1296,7 +1328,7 @@
       }
       if (worked) {
         road = 1;
-        meals = state.meal === "yes" ? 1 : 0;
+        meals = state.meal === "no" ? 1 : 0;
       }
     }
 
@@ -1367,9 +1399,8 @@
       grid.appendChild(empty);
     }
 
-    const options = getShiftOptions();
-
     dates.forEach((date, idx) => {
+      const options = getShiftOptions(date);
       const dow = date.getDay();
       const isWeekend = dow === 0 || dow === 6;
       const hol = isHoliday(date);
@@ -1396,7 +1427,7 @@
           <span class="cal-mon-tag">${monTag}</span>
         </div>
         ${hol ? `<div class="cal-hol-dot">${holName || "Tatil"}</div>` : ""}
-        <div class="cal-shift-badge">${optObj.short}</div>
+        <div class="cal-shift-badge">${optObj.short}${(state.manualOverrides && state.manualOverrides[formatDateKey(date)]) ? " *" : ""}</div>
       `;
 
       cell.addEventListener("click", () => openDayModal(idx));
@@ -1407,9 +1438,9 @@
   function renderList(dates) {
     const tbody = document.getElementById("scheduleBody");
     tbody.innerHTML = "";
-    const options = getShiftOptions();
 
     dates.forEach((date, idx) => {
+      const options = getShiftOptions(date);
       const key = formatDateKey(date);
       const dayOfWeek = date.getDay();
       const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
@@ -1471,7 +1502,7 @@
       if (m.worked) {
         tdMetric.innerHTML = `
           <div class="metrics-pill">${m.totalHours} Saat ${m.nightHours > 0 ? `(${m.nightHours} Saat Gece)` : ""}</div>
-          <div class="metrics-sub">${m.meals} Öğün • 1 Yol</div>
+          <div class="metrics-sub">${m.meals} Gün Yemek • 1 Yol</div>
         `;
       } else {
         tdMetric.innerHTML = `<span class="metrics-sub">-</span>`;
@@ -1505,7 +1536,7 @@
 
     document.getElementById("tblDays").textContent = `${s.totalDays} Gün`;
     document.getElementById("tblRoad").textContent = `${s.totalRoad} Gün`;
-    document.getElementById("tblMeals").textContent = `${s.totalMeals} Öğün`;
+    document.getElementById("tblMeals").textContent = `${s.totalMeals} Gün`;
     document.getElementById("tblNight").textContent = `${s.totalNight} Saat`;
     document.getElementById("tblHolidayDays").textContent = `${s.totalHolDays} Gün`;
     document.getElementById("tblHolidayHours").textContent = `${s.totalHolHours} Saat`;
@@ -1588,7 +1619,7 @@
             <th>İşe Gelinen Gün</th>
             <th>Çalışma Saati</th>
             <th>Gece Saati</th>
-            <th>Yemek (Öğün)</th>
+            <th>Yemek Parası (Gün)</th>
             <th>Yol (Gün)</th>
             <th>Resmi Tatil Saati</th>
           </tr>
@@ -1598,7 +1629,7 @@
             <td style="text-align:center;">${s.totalDays} Gün</td>
             <td style="text-align:center;">${s.totalHours} Saat</td>
             <td style="text-align:center;">${s.totalNight} Saat</td>
-            <td style="text-align:center;">${s.totalMeals} Öğün</td>
+            <td style="text-align:center;">${s.totalMeals} Gün</td>
             <td style="text-align:center;">${s.totalRoad} Gün</td>
             <td style="text-align:center;">${s.totalHolHours} Saat (${s.totalHolDays} Gün)</td>
           </tr>
@@ -1651,7 +1682,7 @@
       `✅ İşe Gelinen Gün: ${s.totalDays} Gün`,
       `🕒 Toplam Çalışma: ${s.totalHours} Saat`,
       `🌙 Gece Çalışması: ${s.totalNight} Saat`,
-      `🍽️ Yemek: ${s.totalMeals} Öğün`,
+      `🍽️ Yemek Parası: ${s.totalMeals} Gün`,
       `🚌 Yol Parası: ${s.totalRoad} Gün`,
       `🇹🇷 Resmi Tatil Çalışması: ${s.totalHolDays} Gün (${s.totalHolHours} Saat)`,
       `------------------------`,
@@ -1694,7 +1725,7 @@
 
     const optContainer = document.getElementById("modalOptions");
     optContainer.innerHTML = "";
-    const options = getShiftOptions();
+    const options = getShiftOptions(date);
     const currentShift = getShiftForDate(date);
 
     options.forEach(opt => {
