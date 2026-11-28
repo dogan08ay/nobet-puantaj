@@ -631,7 +631,7 @@
   }
 
   th {
-    padding: 10px 6px;
+    padding: 10px 8px;
     text-align: left;
     font-size: 0.71rem;
     font-weight: 800;
@@ -666,7 +666,7 @@
   }
 
   td {
-    padding: 8px 6px;
+    padding: 8px;
     vertical-align: middle;
   }
 
@@ -703,14 +703,14 @@
 
   .shift-select {
     min-height: 36px;
-    padding: 7px 6px;
+    padding: 7px 8px;
     border-radius: 9px;
     font-size: 0.8rem;
     font-weight: 800;
     border: 1px solid #cbd5e1;
     background: #fff;
     width: 100%;
-    min-width: 105px;
+    min-width: 112px;
   }
 
   .shift-select.s-0820, .shift-select.s-0816 {
@@ -740,13 +740,6 @@
   .shift-select.s-OFF, .shift-select.s-RAPOR {
     background: var(--off-bg);
     color: var(--off-text);
-  }
-
-  .hol-check {
-    width: 20px;
-    height: 20px;
-    accent-color: #dc2626;
-    cursor: pointer;
   }
 
   .metrics-pill {
@@ -1272,10 +1265,9 @@
     <table>
       <thead>
         <tr>
-          <th style="width: 33%;">Tarih / Gün</th>
-          <th style="width: 35%;">Vardiya</th>
-          <th class="center" style="width: 12%;">Tatil</th>
-          <th class="center" style="width: 20%;">Veri</th>
+          <th style="width: 36%;">Tarih / Gün</th>
+          <th style="width: 38%;">Vardiya</th>
+          <th class="center" style="width: 26%;">Veri</th>
         </tr>
       </thead>
       <tbody id="scheduleBody"></tbody>
@@ -1376,10 +1368,6 @@
       <button type="button" class="btn-modal-close" id="closeModalBtn">Kapat</button>
     </div>
     <div class="modal-options" id="modalOptions"></div>
-    <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
-      <span style="font-size:0.85rem; font-weight:700;">Resmi Tatil Olarak İşaretle</span>
-      <input type="checkbox" id="modalHolCheck" class="hol-check">
-    </div>
   </div>
 </div>
 
@@ -1543,7 +1531,7 @@
           ? "2'li (12 saat) vardiyada <b>Yemek Verilmiyor</b> seçildiğinde <b>çalışma günü × 2</b> uygulanır; hafta içine denk gelen (resmi tatil olmayan) her <b>08-20</b> vardiyası için yemek gününden <b>1 gün</b> kesilir, resmi tatillerde kesilmez."
           : "3'lü (8 saat) vardiyada <b>Yemek Verilmiyor</b> seçildiğinde her çalışma günü <b>1 gün</b> yemek parası hesaplanır.");
 
-    const holidayRule = " Ayrıca <b>20-08</b> vardiyasında ertesi gün (00:00–08:00) resmi tatile denk gelirse <b>8 saat</b> resmi tatil verisi eklenir.";
+    const holidayRule = " Resmi tatillerde <b>08-20</b> ve <b>20-08</b> işlenir; <b>20-08</b> de o gün 24:00'e kadar tatil varsa <b>4 saat</b>, gece 24:00'ten sonra tatil varsa <b>8 saat</b> eklenir ve en fazla <b>1 gün</b> resmi tatil verisi işlenir.";
     const archRule = state.autoArchive === "on"
       ? " Ay değiştirdiğinizde ayrıldığınız ay <b>otomatik arşive kaydedilir</b>."
       : " Ay geçişinde otomatik arşiv <b>kapalı</b>.";
@@ -1786,14 +1774,23 @@
             meals = 1;
           }
         }
-        if (hol) {
+        if (shiftCode === "20-08") {
+          let hasAnyHoliday = false;
+          if (hol) {
+            hasAnyHoliday = true;
+            holidayHours += 4;
+          }
+          if (nextIsHoliday) {
+            hasAnyHoliday = true;
+            nextDayHolidayHours = 8;
+            holidayHours += nextDayHolidayHours;
+          }
+          if (hasAnyHoliday) {
+            holidayWorked = 1;
+          }
+        } else if (hol) {
           holidayWorked = 1;
           holidayHours += totalHours;
-        }
-        if (shiftCode === "20-08" && nextIsHoliday) {
-          nextDayHolidayHours = 8;
-          holidayWorked = 1;
-          holidayHours += nextDayHolidayHours;
         }
       }
     } else {
@@ -2214,7 +2211,6 @@
 
     dates.forEach((date, idx) => {
       const options = getShiftOptions(date);
-      const key = formatDateKey(date);
       const dayOfWeek = date.getDay();
       const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
       const hol = isHoliday(date);
@@ -2260,30 +2256,18 @@
       sel.addEventListener("change", (e) => handleShiftChange(idx, e.target.value));
       tdShift.appendChild(sel);
 
-      const tdHol = document.createElement("td");
-      tdHol.className = "center";
-      const chk = document.createElement("input");
-      chk.type = "checkbox";
-      chk.className = "hol-check";
-      chk.checked = hol;
-      chk.addEventListener("change", (e) => {
-        state.holidays[key] = e.target.checked;
-        saveState();
-        renderAll();
-      });
-      tdHol.appendChild(chk);
-
       const m = calcDayMetrics(shiftCode, hol, date);
       const tdMetric = document.createElement("td");
       tdMetric.className = "center";
       if (m.worked) {
-        const nextHolBadge = m.nextDayHolidayHours > 0
-          ? `<div class="metrics-hol-tag">${m.nextDayHolidayHours}s Tatil (00-08)</div>`
-          : "";
+        let holBadge = "";
+        if (m.holidayWorked > 0) {
+          holBadge = `<div class="metrics-hol-tag">${m.holidayWorked}g / ${m.holidayHours}s Tatil</div>`;
+        }
         tdMetric.innerHTML = `
           <div class="metrics-pill">${m.totalHours} Saat ${m.nightHours > 0 ? `(${m.nightHours} Saat Gece)` : ""}</div>
           <div class="metrics-sub">${m.meals} Gün Yemek • 1 Yol</div>
-          ${nextHolBadge}
+          ${holBadge}
         `;
       } else {
         tdMetric.innerHTML = `<span class="metrics-sub">-</span>`;
@@ -2291,7 +2275,6 @@
 
       tr.appendChild(tdDate);
       tr.appendChild(tdShift);
-      tr.appendChild(tdHol);
       tr.appendChild(tdMetric);
       tbody.appendChild(tr);
     });
@@ -2349,7 +2332,7 @@
         : null;
 
       let bg = "#ffffff";
-      if (hol) bg = "#fee2e2";
+      if (hol || nextHolInfo) bg = "#fee2e2";
       else if (isWe) bg = "#fef08a";
       else if (shiftCode === "08-20" || shiftCode === "08-16") bg = "#e0f2fe";
       else if (shiftCode === "16-24") bg = "#ffedd5";
@@ -2371,7 +2354,7 @@
           <td style="text-align:center;">${m.nightHours}</td>
           <td style="text-align:center;">${m.meals}</td>
           <td style="text-align:center;">${m.road}</td>
-          <td style="text-align:center;">${m.holidayHours}</td>
+          <td style="text-align:center;">${m.holidayWorked} Gün (${m.holidayHours}s)</td>
         </tr>
       `;
     });
@@ -2411,7 +2394,7 @@
             <th>Gece Saati</th>
             <th>Yemek Parası (Gün)</th>
             <th>Yol (Gün)</th>
-            <th>Resmi Tatil Saati</th>
+            <th>Resmi Tatil Verisi</th>
           </tr>
           ${rowsHtml}
           <tr style="background:#dbeafe; font-weight:bold;">
@@ -2421,7 +2404,7 @@
             <td style="text-align:center;">${s.totalNight} Saat</td>
             <td style="text-align:center;">${s.totalMeals} Gün</td>
             <td style="text-align:center;">${s.totalRoad} Gün</td>
-            <td style="text-align:center;">${s.totalHolHours} Saat (${s.totalHolDays} Gün)</td>
+            <td style="text-align:center;">${s.totalHolDays} Gün (${s.totalHolHours} Saat)</td>
           </tr>
         </table>
       </body>
@@ -2484,8 +2467,7 @@
       if (shiftCode !== "OFF" && shiftCode !== "YILLIK" && shiftCode !== "RAPOR") {
         const dStr = `${String(date.getDate()).padStart(2, "0")}.${String(date.getMonth() + 1).padStart(2, "0")}`;
         const m = calcDayMetrics(shiftCode, isHoliday(date), date);
-        let holTag = isHoliday(date) ? " [Tatil]" : "";
-        if (m.nextDayHolidayHours > 0) holTag += ` [00-08 ${m.nextDayHolidayHours}s Tatil]`;
+        let holTag = m.holidayWorked > 0 ? ` [${m.holidayWorked}g / ${m.holidayHours}s Tatil]` : "";
         lines.push(`• ${dStr} (${DAYS_TR[date.getDay()].slice(0,3)}): ${shiftCode}${holTag}`);
       }
     });
@@ -2513,7 +2495,6 @@
     const dateStr = `${date.getDate()} ${MONTHS_TR[date.getMonth()]} ${date.getFullYear()} - ${DAYS_TR[date.getDay()]}`;
 
     document.getElementById("modalDateTitle").textContent = dateStr;
-    document.getElementById("modalHolCheck").checked = isHoliday(date);
 
     const optContainer = document.getElementById("modalOptions");
     optContainer.innerHTML = "";
@@ -2741,15 +2722,6 @@
     document.getElementById("btnApplyPastedBackup").addEventListener("click", () => {
       const txt = document.getElementById("restoreJsonTextarea").value;
       restoreFromJsonText(txt);
-    });
-
-    document.getElementById("modalHolCheck").addEventListener("change", (e) => {
-      if (activeModalIndex === null) return;
-      const dates = getPeriodDates();
-      const key = formatDateKey(dates[activeModalIndex]);
-      state.holidays[key] = e.target.checked;
-      saveState();
-      renderAll();
     });
 
     document.getElementById("btnReset").addEventListener("click", () => {
