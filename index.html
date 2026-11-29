@@ -701,6 +701,14 @@
     margin-top: 3px;
   }
 
+  .stat-sub {
+    font-size: 0.62rem;
+    font-weight: 700;
+    color: #334155;
+    margin-top: 4px;
+    line-height: 1.25;
+  }
+
   .legend {
     display: flex;
     flex-wrap: wrap;
@@ -1470,6 +1478,7 @@
     <div class="stat-card">
       <div class="stat-val" id="sumDays">0</div>
       <div class="stat-label">İşe Gelinen Gün</div>
+      <div class="stat-sub" id="sumShiftBreakdown">Gündüz: 0 • Gece: 0</div>
     </div>
     <div class="stat-card">
       <div class="stat-val hours" id="sumTotalHours">0</div>
@@ -1772,11 +1781,11 @@
           : "3'lü (8 saat) vardiyada <b>Yemek Verilmiyor</b> seçildiği için her çalışma günü <b>1 gün</b> yemek parası hesaplanır.");
 
     if (state.autoMode === "manual") {
-      hintText.innerHTML = `✍️ <b>Manuel Mod:</b> Seçtiğiniz vardiya yalnızca o güne işlenir. ${mealRule}`;
+      hintText.innerHTML = `✍️ <b>Manuel Mod:</b> Seçtiğiniz vardiya yalnızca o güne işlenir; diğer günler etkilenmez. ${mealRule}`;
     } else if (state.system === "12") {
-      hintText.innerHTML = `⚡ <b>Sürekli 12 Saat Döngüsü:</b> Bir güne <b>08-20</b> veya <b>20-08</b> girdiğinizde; <i>08-20 → 20-08 → İzin → İzin</i> sıralaması tüm aylara yayılır. ${mealRule}`;
+      hintText.innerHTML = `⚡ <b>12 Saat Döngüsü + Tek Gün Değişimi:</b> Genel döngü korunur; bir güne dokunup değiştirdiğinizde <b>yalnızca o gün</b> güncellenir, diğer günler kaymaz. ${mealRule}`;
     } else {
-      hintText.innerHTML = `⚡ <b>8 Saat Vardiya Döngüsü:</b> Seçtiğiniz vardiyayı hafta içi günlere uygular. ${mealRule}`;
+      hintText.innerHTML = `⚡ <b>8 Saat Vardiya Döngüsü + Tek Gün Değişimi:</b> Genel düzen korunur; bir güne dokunup değiştirdiğinizde <b>yalnızca o gün</b> güncellenir, diğer günler kaymaz. ${mealRule}`;
     }
 
     if (state.system === "12" && state.cycleAnchorDate) {
@@ -1942,26 +1951,9 @@
       return;
     }
 
-    if (state.autoMode === "auto") {
-      if (state.system === "12" && (newCode === "08-20" || newCode === "20-08")) {
-        state.cycleAnchorDate = targetKey;
-        state.cycleAnchorPos = newCode === "08-20" ? 0 : 1;
-        dates.forEach(d => {
-          delete state.manualOverrides[formatDateKey(d)];
-        });
-        showToast("⚡ 12 Saat döngüsü ayarlandı; sonraki aylara da devam eder");
-      } else if (state.system === "8" && (newCode === "08-16" || newCode === "16-24" || newCode === "24-08")) {
-        state.cycle8Shift = newCode;
-        dates.forEach(d => {
-          delete state.manualOverrides[formatDateKey(d)];
-        });
-        showToast("⚡ 8 Saat vardiya düzeni ayarlandı");
-      } else {
-        state.manualOverrides[targetKey] = newCode;
-      }
-    } else {
-      state.manualOverrides[targetKey] = newCode;
-    }
+    // Sadece seçilen tek günü güncelle; önceki/sonraki günlerin döngüsünü veya kayıtlarını bozma
+    state.manualOverrides[targetKey] = newCode;
+    showToast("✅ Seçili günün vardiyası güncellendi");
 
     updateAutoHint();
     saveState();
@@ -2058,6 +2050,9 @@
 
   function computePeriodSummary(dates) {
     let totalDays = 0;
+    let dayShiftCount = 0;
+    let eveningShiftCount = 0;
+    let nightShiftCount = 0;
     let totalHours = 0;
     let totalNight = 0;
     let totalMeals = 0;
@@ -2070,7 +2065,12 @@
       const hol = isHoliday(date);
       const m = calcDayMetrics(shiftCode, hol, date);
 
-      if (m.worked) totalDays++;
+      if (m.worked) {
+        totalDays++;
+        if (shiftCode === "08-20" || shiftCode === "08-16") dayShiftCount++;
+        else if (shiftCode === "16-24") eveningShiftCount++;
+        else if (shiftCode === "20-08" || shiftCode === "24-08") nightShiftCount++;
+      }
       totalHours += m.totalHours;
       totalNight += m.nightHours;
       totalMeals += m.meals;
@@ -2079,7 +2079,18 @@
       totalHolHours += m.holidayHours;
     });
 
-    return { totalDays, totalHours, totalNight, totalMeals, totalRoad, totalHolDays, totalHolHours };
+    return {
+      totalDays,
+      dayShiftCount,
+      eveningShiftCount,
+      nightShiftCount,
+      totalHours,
+      totalNight,
+      totalMeals,
+      totalRoad,
+      totalHolDays,
+      totalHolHours
+    };
   }
 
   function renderCalendar(dates) {
@@ -2248,6 +2259,12 @@
     const s = computePeriodSummary(dates);
 
     document.getElementById("sumDays").textContent = s.totalDays;
+    const breakdownEl = document.getElementById("sumShiftBreakdown");
+    if (breakdownEl) {
+      breakdownEl.textContent = state.system === "8"
+        ? `Gündüz: ${s.dayShiftCount} • Akşam: ${s.eveningShiftCount} • Gece: ${s.nightShiftCount}`
+        : `Gündüz: ${s.dayShiftCount} • Gece: ${s.nightShiftCount}`;
+    }
     document.getElementById("sumTotalHours").textContent = s.totalHours;
     document.getElementById("sumNightHours").textContent = s.totalNight;
     document.getElementById("sumMeals").textContent = s.totalMeals;
