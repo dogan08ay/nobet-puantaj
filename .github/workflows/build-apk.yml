@@ -36,6 +36,45 @@ jobs:
           npx cap init "Nobet Puantaj" "com.dogan08ay.nobetpuantaj" --web-dir=www
           npx cap add android
 
+      - name: Android Uygulama Ikonlarini Guncelle
+        run: |
+          python3 - << 'EOF'
+          from PIL import Image
+          import os
+
+          src_path = "app-icon-512.png" if os.path.exists("app-icon-512.png") else "www/app-icon-512.png"
+          if not os.path.exists(src_path):
+              raise FileNotFoundError("app-icon-512.png bulunamadi! Lutfen repoya app-icon-512.png yukleyin.")
+
+          img = Image.open(src_path).convert("RGBA")
+
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+
+          for folder, px in sizes.items():
+              res_dir = f"android/app/src/main/res/{folder}"
+              os.makedirs(res_dir, exist_ok=True)
+              resized = img.resize((px, px), Image.Resampling.LANCZOS)
+              resized.save(f"{res_dir}/ic_launcher.png")
+              resized.save(f"{res_dir}/ic_launcher_round.png")
+
+              fg = Image.new("RGBA", (px, px), (0, 0, 0, 0))
+              inner = int(px * 0.68)
+              offset = (px - inner) // 2
+              fg.paste(img.resize((inner, inner), Image.Resampling.LANCZOS), (offset, offset))
+              fg.save(f"{res_dir}/ic_launcher_foreground.png")
+
+          values_dir = "android/app/src/main/res/values"
+          os.makedirs(values_dir, exist_ok=True)
+          with open(f"{values_dir}/ic_launcher_background.xml", "w", encoding="utf-8") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#0b1120</color>\n</resources>\n')
+          EOF
+
       - name: Fix Duplicate Kotlin Stdlib Classes
         run: |
           python3 -c '
@@ -56,4 +95,3 @@ jobs:
         with:
           name: nobet-puantaj-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          
