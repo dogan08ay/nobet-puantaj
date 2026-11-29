@@ -766,8 +766,17 @@
     background: #fef08a;
   }
 
+  .cal-cell.is-holiday,
+  .cal-cell.is-holiday.c-day,
+  .cal-cell.is-holiday.c-evening,
+  .cal-cell.is-holiday.c-night,
+  .cal-cell.is-holiday.c-leave,
+  .cal-cell.is-holiday.c-off,
+  .cal-cell.is-holiday.is-weekend {
+    border: 2px solid #dc2626 !important;
+  }
+
   .cal-cell.is-holiday {
-    border: 1.5px solid #f87171;
     background: #fef2f2;
   }
 
@@ -850,15 +859,16 @@
   .c-off .cal-shift-badge { background: #e2e8f0; color: #475569; }
 
   .cal-hol-dot {
-    font-size: 0.52rem;
+    font-size: 0.53rem;
     font-weight: 800;
-    color: #dc2626;
+    color: #b91c1c;
     text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.12;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
     width: 100%;
-    padding: 0 1px;
+    padding: 1px 1px;
   }
 
   @media (max-width: 390px) {
@@ -882,6 +892,7 @@
     }
     .cal-hol-dot {
       font-size: 0.48rem;
+      line-height: 1.1;
     }
   }
 
@@ -1929,11 +1940,15 @@
     }
 
     let spilloverHolidayHours = 0;
+    let prevDayWasHolidayWith2008 = false;
     if (hol && date && state.system === "12") {
       const prevDate = new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1);
       const prevShift = getShiftForDate(prevDate);
       if (prevShift === "20-08") {
         spilloverHolidayHours = 8;
+        if (isHoliday(prevDate)) {
+          prevDayWasHolidayWith2008 = true;
+        }
       }
     }
 
@@ -1947,7 +1962,9 @@
     }
 
     const totalHolidayHoursForDay = ownHolidayHours + spilloverHolidayHours;
-    const holidayWorkedForDay = hol && (worked || spilloverHolidayHours > 0) ? 1 : 0;
+    const countsOwnShift = hol && worked;
+    const countsSpilloverOnly = hol && spilloverHolidayHours > 0 && !prevDayWasHolidayWith2008;
+    const holidayWorkedForDay = (countsOwnShift || countsSpilloverOnly) ? 1 : 0;
 
     return {
       worked,
