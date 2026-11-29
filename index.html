@@ -360,11 +360,50 @@
     line-height: 1.35;
   }
 
+  .archive-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin-top: 4px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 6px;
+  }
+
+  .arc-stat {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 7px;
+    padding: 4px 5px;
+    text-align: center;
+  }
+
+  .arc-stat-val {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+
+  .arc-stat-val.c-blue { color: #1d4ed8; }
+  .arc-stat-val.c-night { color: #4338ca; }
+  .arc-stat-val.c-meal { color: #059669; }
+  .arc-stat-val.c-road { color: #d97706; }
+  .arc-stat-val.c-hol { color: #dc2626; }
+
+  .arc-stat-lbl {
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: #64748b;
+    margin-top: 1px;
+  }
+
   .archive-item-actions {
     display: grid;
     grid-template-columns: 1fr 1fr auto;
     gap: 6px;
-    margin-top: 2px;
+    margin-top: 4px;
   }
 
   .mini-btn {
@@ -2315,6 +2354,68 @@
     showToast(`📂 "${item.title}" yüklendi`);
   }
 
+  function triggerMobileFileDownload(blob, fileName, mimeType, shareTitle) {
+    const isAndroidWebView = /Android/i.test(navigator.userAgent) && (/wv\)/i.test(navigator.userAgent) || typeof window.Capacitor !== "undefined");
+
+    // 1. Android WebView / Capacitor içinde blob: URL'leri sistem indirme yöneticisine düşmez.
+    // Önce Web Share API (Dosya paylaş / Kaydet) veya data: URL fallback uygulanır.
+    if (isAndroidWebView) {
+      try {
+        const fileObj = new File([blob], fileName, { type: mimeType || blob.type || "application/octet-stream" });
+        if (navigator.canShare && navigator.canShare({ files: [fileObj] }) && navigator.share) {
+          navigator.share({
+            files: [fileObj],
+            title: shareTitle || fileName
+          }).then(() => {
+            showToast(`✅ ${fileName} paylaşıldı / kaydedildi`);
+          }).catch(() => {
+            fallbackDataUrlDownload(blob, fileName);
+          });
+          return;
+        }
+      } catch (e) {}
+      fallbackDataUrlDownload(blob, fileName);
+      return;
+    }
+
+    // 2. Standart mobil/masaüstü tarayıcılar için Blob URL + gerekirse Data URL fallback
+    try {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.style.display = "none";
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        if (a.parentNode) document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1500);
+      showToast(`📥 ${fileName} indiriliyor...`);
+    } catch (err) {
+      fallbackDataUrlDownload(blob, fileName);
+    }
+  }
+
+  function fallbackDataUrlDownload(blob, fileName) {
+    const reader = new FileReader();
+    reader.onloadend = function() {
+      const dataUrl = reader.result;
+      const a = document.createElement("a");
+      a.style.display = "none";
+      a.href = dataUrl;
+      a.download = fileName;
+      a.target = "_blank";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        if (a.parentNode) document.body.removeChild(a);
+      }, 1500);
+      showToast(`📥 ${fileName} açıldı / indiriliyor...`);
+    };
+    reader.readAsDataURL(blob);
+  }
+
   function exportArchiveItemExcel(id) {
     const item = state.archives.find(a => a.id === id);
     if (!item) return;
@@ -2377,15 +2478,8 @@
     `;
 
     const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `arsiv_${item.year}_${String(item.month + 1).padStart(2, "0")}.xls`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast("📥 Arşiv Excel olarak indirildi");
+    const fName = `arsiv_${item.year}_${String(item.month + 1).padStart(2, "0")}.xls`;
+    triggerMobileFileDownload(blob, fName, "application/vnd.ms-excel", item.title);
   }
 
   function deleteArchiveItem(id) {
@@ -2408,6 +2502,8 @@
 
     state.archives.forEach(item => {
       const s = item.summary || {};
+      const sysLabel = item.system === "8" ? "8s (3'lü)" : "12s (2'li)";
+      const mealLabel = item.meal === "yes" ? "Veriliyor" : "Verilmiyor";
       const el = document.createElement("div");
       el.className = "archive-item";
       el.innerHTML = `
@@ -2416,7 +2512,33 @@
         </div>
         <div class="archive-item-meta">
           📅 ${item.periodLabel} • 🕒 ${item.createdAt}<br>
-          ✅ ${s.totalDays || 0} Gün • ⏱️ ${s.totalHours || 0} Saat • 🌙 ${s.totalNight || 0}s Gece • 🍽️ ${s.totalMeals || 0} Yemek
+          ⚙️ ${sysLabel} • 🍽️ Yemek: ${mealLabel}
+        </div>
+        <div class="archive-summary-grid">
+          <div class="arc-stat">
+            <div class="arc-stat-val c-blue">${s.totalDays || 0} Gün</div>
+            <div class="arc-stat-lbl">İşe Gelinen</div>
+          </div>
+          <div class="arc-stat">
+            <div class="arc-stat-val">${s.totalHours || 0} Saat</div>
+            <div class="arc-stat-lbl">Top. Çalışma</div>
+          </div>
+          <div class="arc-stat">
+            <div class="arc-stat-val c-night">${s.totalNight || 0} Saat</div>
+            <div class="arc-stat-lbl">Gece Saati</div>
+          </div>
+          <div class="arc-stat">
+            <div class="arc-stat-val c-meal">${s.totalMeals || 0} Gün</div>
+            <div class="arc-stat-lbl">Yemek Parası</div>
+          </div>
+          <div class="arc-stat">
+            <div class="arc-stat-val c-road">${s.totalRoad || 0} Gün</div>
+            <div class="arc-stat-lbl">Yol Parası</div>
+          </div>
+          <div class="arc-stat">
+            <div class="arc-stat-val c-hol">${s.totalHolDays || 0}G / ${s.totalHolHours || 0}s</div>
+            <div class="arc-stat-lbl">Resmi Tatil</div>
+          </div>
         </div>
         <div class="archive-item-actions">
           <button type="button" class="mini-btn load" data-act="load">📂 Takvime Yükle</button>
@@ -2440,16 +2562,9 @@
     };
     const jsonStr = JSON.stringify(backupPayload, null, 2);
     const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
     const todayStr = formatDateKey(new Date());
-    a.href = url;
-    a.download = `nobet_puantaj_yedek_${todayStr}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast("💾 Tam yedek dosyası indirildi!");
+    const fName = `nobet_puantaj_yedek_${todayStr}.json`;
+    triggerMobileFileDownload(blob, fName, "application/json", "Nöbet & Puantaj Yedek");
   }
 
   function handleRestoreBackupFile(file) {
@@ -2587,15 +2702,7 @@
     const fileName = `puantaj_${safeMonth}_${year}.xls`;
 
     const blob = new Blob(["\ufeff", excelHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = fileName;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast(`📥 ${fileName} indirildi`);
+    triggerMobileFileDownload(blob, fileName, "application/vnd.ms-excel", `${periodText} Puantaj`);
   }
 
   function exportMonthlyPrint() {
@@ -2720,15 +2827,7 @@
   function downloadFullHtmlFile() {
     const fullCode = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
     const blob = new Blob(["\ufeff", fullCode], { type: "text/html;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "nobet-puantaj.html";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    showToast("💾 nobet-puantaj.html indirildi!");
+    triggerMobileFileDownload(blob, "nobet-puantaj.html", "text/html", "Nöbet & Puantaj HTML");
   }
 
   function copyFullHtmlCode() {
