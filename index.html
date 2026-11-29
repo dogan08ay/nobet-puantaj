@@ -1951,9 +1951,28 @@
       return;
     }
 
-    // Sadece seçilen tek günü güncelle; önceki/sonraki günlerin döngüsünü veya kayıtlarını bozma
-    state.manualOverrides[targetKey] = newCode;
-    showToast("✅ Seçili günün vardiyası güncellendi");
+    if (state.autoMode === "auto") {
+      if (state.system === "12" && (newCode === "08-20" || newCode === "20-08") && !state.cycleAnchorDate) {
+        state.cycleAnchorDate = targetKey;
+        state.cycleAnchorPos = newCode === "08-20" ? 0 : 1;
+        dates.forEach(d => {
+          delete state.manualOverrides[formatDateKey(d)];
+        });
+        showToast("⚡ 12 Saat döngüsü başlatıldı; sonraki aylara da devam eder");
+      } else if (state.system === "8" && (newCode === "08-16" || newCode === "16-24" || newCode === "24-08") && !state.cycle8Shift) {
+        state.cycle8Shift = newCode;
+        dates.forEach(d => {
+          delete state.manualOverrides[formatDateKey(d)];
+        });
+        showToast("⚡ 8 Saat vardiya döngüsü başlatıldı");
+      } else {
+        state.manualOverrides[targetKey] = newCode;
+        showToast("✅ Seçili gün güncellendi; otomatik döngü korundu");
+      }
+    } else {
+      state.manualOverrides[targetKey] = newCode;
+      showToast("✅ Seçili günün vardiyası güncellendi");
+    }
 
     updateAutoHint();
     saveState();
@@ -2811,6 +2830,32 @@
       });
       optContainer.appendChild(btn);
     });
+
+    if (state.system === "12") {
+      const anchorBtn = document.createElement("button");
+      anchorBtn.type = "button";
+      anchorBtn.className = "modal-opt-btn";
+      anchorBtn.style.background = "#eff6ff";
+      anchorBtn.style.borderColor = "#93c5fd";
+      anchorBtn.style.color = "#1e3a8a";
+      anchorBtn.textContent = "⚡ Bu Günü Döngü Başlangıcı Yap (08-20 ile Tüm Aylara Hizala)";
+      anchorBtn.addEventListener("click", () => {
+        closeDayModal();
+        const key = formatDateKey(date);
+        state.autoMode = "auto";
+        state.cycleAnchorDate = key;
+        state.cycleAnchorPos = 0;
+        getPeriodDates().forEach(d => {
+          delete state.manualOverrides[formatDateKey(d)];
+        });
+        syncSegmentedUI("autoSeg", "auto");
+        updateAutoHint();
+        saveState();
+        renderAll();
+        showToast("⚡ Döngü bu günden itibaren tüm aylara hizalandı");
+      });
+      optContainer.appendChild(anchorBtn);
+    }
 
     document.getElementById("dayModal").classList.add("open");
   }
