@@ -637,6 +637,44 @@
     align-self: flex-start;
   }
 
+  .panel-toggle-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+  }
+
+  .panel-toggle-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--text-muted);
+  }
+
+  .btn-small-toggle {
+    border: 1px solid #93c5fd;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border-radius: 8px;
+    padding: 4px 11px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+    line-height: 1.2;
+    flex-shrink: 0;
+  }
+
+  .collapsible-panel {
+    display: none;
+    margin-top: 10px;
+  }
+
+  .collapsible-panel.open {
+    display: block;
+  }
+
   .view-switcher {
     display: flex;
     background: #e2e8f0;
@@ -1420,52 +1458,59 @@
     </div>
 
     <div class="control-grid-2">
-      <div class="control-group">
+      <div class="control-group" style="grid-column: 1 / -1;">
         <label class="control-label">👤 Personel Adı Soyadı</label>
         <div class="input-with-icon">
           <span class="input-icon">🪪</span>
           <input type="text" id="personName" placeholder="Ad Soyad Giriniz...">
         </div>
       </div>
-      <div class="control-group">
-        <label class="control-label">📆 Çalışma Dönemi</label>
-        <div class="segmented" id="periodSeg">
-          <button type="button" class="seg-btn active" data-val="1-30">1 - 30/31</button>
-          <button type="button" class="seg-btn" data-val="15-14">15 - 14</button>
-        </div>
-      </div>
     </div>
 
-    <div class="control-grid-2">
-      <div class="control-group">
-        <label class="control-label">⏱️ Vardiya Sistemi</label>
-        <div class="segmented" id="systemSeg">
-          <button type="button" class="seg-btn active" data-val="12">12 Saat (2'li)</button>
-          <button type="button" class="seg-btn" data-val="8">8 Saat (3'lü)</button>
-        </div>
-      </div>
-      <div class="control-group">
-        <label class="control-label">🍽️ Yemek Durumu</label>
-        <div class="segmented" id="mealSeg">
-          <button type="button" class="seg-btn active" data-val="yes">Veriliyor</button>
-          <button type="button" class="seg-btn" data-val="no">Verilmiyor</button>
-        </div>
-      </div>
+    <div class="panel-toggle-bar">
+      <span class="panel-toggle-label">⚙️ Vardiya & Dönem Ayarları</span>
+      <button type="button" class="btn-small-toggle" id="btnTogglePanel" aria-expanded="false">Aç</button>
     </div>
 
-    <div class="control-grid-2">
-      <div class="control-group" style="grid-column: 1 / -1;">
-        <label class="control-label">⚡ Doldurma Modu</label>
-        <div class="segmented" id="autoSeg">
-          <button type="button" class="seg-btn active" data-val="auto">⚡ Otomatik Döngü</button>
-          <button type="button" class="seg-btn" data-val="manual">✍️ Manuel Giriş</button>
+    <div class="collapsible-panel" id="collapsiblePanel">
+      <div class="control-grid-2">
+        <div class="control-group">
+          <label class="control-label">📆 Çalışma Dönemi</label>
+          <div class="segmented" id="periodSeg">
+            <button type="button" class="seg-btn active" data-val="1-30">1 - 30/31</button>
+            <button type="button" class="seg-btn" data-val="15-14">15 - 14</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="control-label">⏱️ Vardiya Sistemi</label>
+          <div class="segmented" id="systemSeg">
+            <button type="button" class="seg-btn active" data-val="12">12 Saat (2'li)</button>
+            <button type="button" class="seg-btn" data-val="8">8 Saat (3'lü)</button>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="cycle-banner" id="autoHint">
-      <div id="autoHintText"></div>
-      <div class="cycle-status-pill" id="cycleAnchorInfo">Aktif Referans Döngü: Henüz ayarlanmadı</div>
+      <div class="control-grid-2">
+        <div class="control-group">
+          <label class="control-label">🍽️ Yemek Durumu</label>
+          <div class="segmented" id="mealSeg">
+            <button type="button" class="seg-btn active" data-val="yes">Veriliyor</button>
+            <button type="button" class="seg-btn" data-val="no">Verilmiyor</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="control-label">⚡ Doldurma Modu</label>
+          <div class="segmented" id="autoSeg">
+            <button type="button" class="seg-btn active" data-val="auto">⚡ Otomatik Döngü</button>
+            <button type="button" class="seg-btn" data-val="manual">✍️ Manuel Giriş</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cycle-banner" id="autoHint">
+        <div id="autoHintText"></div>
+        <div class="cycle-status-pill" id="cycleAnchorInfo">Aktif Referans Döngü: Henüz ayarlanmadı</div>
+      </div>
     </div>
   </div>
 
@@ -1976,6 +2021,16 @@
 
     updateAutoHint();
     saveState();
+    const panelEl = document.getElementById("collapsiblePanel");
+    const toggleBtn = document.getElementById("btnTogglePanel");
+    if (panelEl && toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        const isOpen = panelEl.classList.toggle("open");
+        toggleBtn.textContent = isOpen ? "Kapat" : "Aç";
+        toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      });
+    }
+
     renderAll();
   }
 
