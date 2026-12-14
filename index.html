@@ -2206,7 +2206,7 @@
       ? "<b>Yemek Veriliyor</b> seçildiği için yemek günü <b>0 gün</b> hesaplanır."
       : (state.system === "12"
           ? "2'li (12 saat) vardiyada <b>Yemek Verilmiyor</b> seçildiğinde <b>çalışma günü × 2</b> uygulanır; hafta içine denk gelen her <b>08-20</b> vardiyası için yemek gününden <b>1 gün</b> kesilir."
-          : "3'lü (8 saat) vardiyada <b>Yemek Verilmiyor</b> seçildiği için her çalışma günü <b>1 gün</b> yemek parası hesaplanır.");
+          : "3'lü (8 saat) vardiyada <b>Yemek Verilmiyor</b> seçildiğinde her çalışma günü <b>1 gün</b> yemek parası hesaplanır.");
 
     if (state.autoMode === "manual") {
       hintText.innerHTML = `✍️ <b>Manuel Mod:</b> Seçtiğiniz vardiya yalnızca o güne işlenir; diğer günler etkilenmez. ${mealRule}`;
@@ -2989,8 +2989,6 @@
   function triggerMobileFileDownload(blob, fileName, mimeType, shareTitle) {
     const isAndroidWebView = /Android/i.test(navigator.userAgent) && (/wv\)/i.test(navigator.userAgent) || typeof window.Capacitor !== "undefined");
 
-    // 1. Android WebView / Capacitor içinde blob: URL'leri sistem indirme yöneticisine düşmez.
-    // Önce Web Share API (Dosya paylaş / Kaydet) veya data: URL fallback uygulanır.
     if (isAndroidWebView) {
       try {
         const fileObj = new File([blob], fileName, { type: mimeType || blob.type || "application/octet-stream" });
@@ -3010,7 +3008,6 @@
       return;
     }
 
-    // 2. Standart mobil/masaüstü tarayıcılar için Blob URL + gerekirse Data URL fallback
     try {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
