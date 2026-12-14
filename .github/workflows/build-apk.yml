@@ -3,7 +3,8 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches:
+      - main
 
 jobs:
   build:
@@ -174,14 +175,19 @@ jobs:
 
       - name: Fix Duplicate Kotlin Stdlib Classes
         run: |
-          python3 -c '
+          python3 - << 'EOF'
           p = "android/app/build.gradle"
           with open(p, "r", encoding="utf-8") as f:
               s = f.read()
-          extra = "\nconfigurations.all {\n    exclude group: '\''org.jetbrains.kotlin'\'', module: '\''kotlin-stdlib-jdk7'\''\n    exclude group: '\''org.jetbrains.kotlin'\'', module: '\''kotlin-stdlib-jdk8'\''\n}\n"
+          extra = """
+          configurations.all {
+              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+          }
+          """.replace("          ", "")
           with open(p, "w", encoding="utf-8") as f:
               f.write(s + extra)
-          '
+          EOF
 
       - name: Build APK
         working-directory: android
@@ -192,4 +198,3 @@ jobs:
         with:
           name: nobet-puantaj-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-```[cite: 2]
