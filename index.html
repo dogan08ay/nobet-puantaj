@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -843,62 +843,15 @@
     cursor: default;
   }
 
-  .cal-cell.is-weekend {
-    background: #fef08a;
-    border-color: #eab308;
-  }
-  .cal-cell.is-weekend.c-off {
-    background: #fef08a;
-  }
-
-  .cal-cell.is-holiday,
-  .cal-cell.is-holiday.c-day,
-  .cal-cell.is-holiday.c-evening,
-  .cal-cell.is-holiday.c-night,
-  .cal-cell.is-holiday.c-leave,
-  .cal-cell.is-holiday.c-off,
-  .cal-cell.is-holiday.is-weekend {
-    border: 2px solid #dc2626 !important;
-  }
-
-  .cal-cell.is-holiday {
-    background: #fef2f2;
-  }
-
-  .cal-cell.c-day {
-    background: #dbeafe;
-    border-color: #93c5fd;
-  }
-
-  .cal-cell.c-evening {
-    background: #ffedd5;
-    border-color: #fdba74;
-  }
-
-  .cal-cell.c-night {
-    background: #e0e7ff;
-    border-color: #a5b4fc;
-  }
-
-  .cal-cell.is-weekend.c-day {
-    background: #fde68a;
-    border-color: #eab308;
-  }
-
-  .cal-cell.is-weekend.c-evening {
-    background: #fed7aa;
-    border-color: #f97316;
-  }
-
-  .cal-cell.is-weekend.c-night {
-    background: #e9d5ff;
-    border-color: #a855f7;
-  }
-
-  .cal-cell.c-off {
-    background: #f8fafc;
-  }
-
+  .cal-cell.is-weekend { box-shadow: inset 3px 0 0 #fbbf24; }
+  .cal-cell.is-weekend .cal-day-num { color: #b45309; }
+  .cal-cell.c-day { background: #eaf2ff; border-color: #b6cffa; }
+  .cal-cell.c-evening { background: #fff3e3; border-color: #f9cf9c; }
+  .cal-cell.c-night { background: #eeebff; border-color: #c4bdf6; }
+  .cal-cell.c-off { background: #e6faf6; border-color: #99ebdc; }
+  .cal-cell.c-leave { background: #e1f8e7; border-color: #7fdc9a; }
+  .cal-cell.c-sick { background: #ffe9ec; border-color: #fbb0bb; }
+  .cal-cell.is-holiday { border: 2px solid #dc2626; }
   .cal-top {
     display: flex;
     justify-content: space-between;
@@ -939,10 +892,10 @@
   .c-day .cal-shift-badge { background: #1d4ed8; color: #fff; }
   .c-evening .cal-shift-badge { background: #c2410c; color: #fff; }
   .c-night .cal-shift-badge { background: #3730a3; color: #fff; }
-  .c-leave { background: #d1fae5 !important; border-color: #34d399 !important; }
-  .c-leave .cal-shift-badge { background: #059669; color: #fff; }
-  .c-off .cal-shift-badge { background: #e2e8f0; color: #475569; }
-
+  .c-off .cal-shift-badge { background: #99f6e4; color: #0f766e; }
+  .c-leave .cal-shift-badge { background: #16a34a; color: #fff; }
+  .c-sick .cal-shift-badge { background: #e11d48; color: #fff; }
+  .c-sick .cal-shift-badge, .c-leave .cal-shift-badge { font-size: 0.6rem; letter-spacing: -0.2px; }
   .cal-hol-dot {
     font-size: 0.53rem;
     font-weight: 800;
@@ -1022,10 +975,10 @@
     border-bottom: none;
   }
 
-  tr.is-weekend { background-color: #fef08a !important; }
-  tr.is-weekend.shift-day { background-color: #fde68a !important; }
-  tr.is-weekend.shift-evening { background-color: #fed7aa !important; }
-  tr.is-weekend.shift-night { background-color: #e9d5ff !important; }
+  tr.is-weekend td:first-child { box-shadow: inset 3px 0 0 #fbbf24; }
+  tr.shift-off { background-color: #f0fdfa; }
+  tr.shift-leave { background-color: #f0fdf4; }
+  tr.shift-sick { background-color: #fff1f2; }
   tr.is-holiday { background-color: #fef2f2; }
   tr.shift-day { background-color: #eff6ff; }
   tr.shift-evening { background-color: #fff7ed; }
@@ -1107,10 +1060,8 @@
     border-color: #34d399;
   }
 
-  .shift-select.s-OFF, .shift-select.s-RAPOR {
-    background: var(--off-bg);
-    color: var(--off-text);
-  }
+  .shift-select.s-OFF { background: #ccfbf1; color: #0f766e; border-color: #5eead4; }
+  .shift-select.s-RAPOR { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
 
   .hol-check {
     width: 18px;
@@ -1274,12 +1225,361 @@
     transform: translateX(-50%) translateY(0);
   }
 
+
+  /* =========================================================
+     v2 ARAYÜZ İYİLEŞTİRMELERİ (genel yapı korunarak)
+     ========================================================= */
+  [hidden] { display: none !important; }
+
+  :root {
+    --ring: 0 0 0 3px rgba(29, 78, 216, 0.22);
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 2px 8px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 2px 4px rgba(15, 23, 42, 0.05), 0 8px 22px rgba(15, 23, 42, 0.07);
+    --fark: #d97706;
+    --fark-bg: #fffbeb;
+    --fark-border: #fcd34d;
+  }
+
+  body {
+    background: #eef2f7;
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, select, input { font-family: inherit; }
+
+  button:focus-visible, select:focus-visible, input:focus-visible, .cal-cell:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+  }
+
+  /* Header */
+  .app-header {
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 14px;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+  }
+  /* Kartlar */
+  .card, .calendar-card, .table-card { box-shadow: var(--shadow-sm); border-radius: 16px; }
+  .card { padding: 15px; }
+
+  .period-nav-bar { background: #f8fafc; border: 1px solid var(--border); }
+  .nav-arrow-btn { box-shadow: var(--shadow-sm); }
+  .nav-arrow-btn:active { background: #dbeafe; }
+
+  .control-label { text-transform: none; letter-spacing: 0; font-size: 0.72rem; }
+
+  select, input[type="text"] { border-color: #cbd5e1; }
+  select:focus, input[type="text"]:focus { box-shadow: var(--ring); }
+
+  .view-switcher { background: #e2e8f0; border-radius: 14px; }
+  .view-btn.active { box-shadow: 0 3px 10px rgba(29, 78, 216, 0.28); }
+
+  /* Özet kutuları */
+  .stat-card {
+    position: relative;
+    overflow: hidden;
+    padding: 13px 6px 11px;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-card::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 3px;
+    background: var(--ac, #1d4ed8);
+  }
+  .summary-grid .stat-card:nth-child(2) { --ac: #0f172a; }
+  .summary-grid .stat-card:nth-child(3) { --ac: #4338ca; }
+  .summary-grid .stat-card:nth-child(4) { --ac: #059669; }
+  .summary-grid .stat-card:nth-child(5) { --ac: #d97706; }
+  .summary-grid .stat-card:nth-child(6) { --ac: #dc2626; }
+  .stat-val { font-size: 1.35rem; letter-spacing: -0.3px; }
+
+  /* 14 günlük fark: kısayol çipi */
+  .fark-chip {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    border: 1px solid var(--fark-border);
+    border-radius: 14px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    text-align: left;
+    color: #78350f;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.35;
+    box-shadow: var(--shadow-sm);
+  }
+  .fark-chip:active { transform: scale(0.99); }
+  .fark-chip .fc-ico { font-size: 1.15rem; flex-shrink: 0; }
+  .fark-chip .fc-txt { flex: 1; min-width: 0; }
+  .fark-chip .fc-txt b { font-weight: 800; }
+  .fark-chip .fc-go { flex-shrink: 0; font-weight: 800; color: var(--fark); }
+
+  /* Takvim */
+  .cal-weekday.is-we { color: #b45309; background: #fef08a; border-radius: 6px; }
+  .cal-cell { min-height: 68px; border-radius: 10px; }
+  .cal-cell.is-today { outline: 2px solid #1d4ed8; outline-offset: -2px; }
+  .cal-cell.is-today .cal-day-num {
+    background: #1d4ed8;
+    color: #fff;
+    border-radius: 5px;
+    padding: 2px 4px;
+    margin: -2px 0 0 -2px;
+  }
+  .cal-cell.in-fark::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: #f59e0b; }
+
+  /* Alt özet tablosu */
+  .footer-table { margin-top: 0; }
+  .card-title {
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--primary-dark);
+    margin-bottom: 8px;
+  }
+  .footer-table td { padding: 10px 8px; border-bottom: 1px solid #f1f5f9; }
+  .footer-table tr:nth-child(even) { background: transparent; }
+  .footer-table tr:last-child td { border-bottom: none; background: #eff6ff; font-weight: 800; }
+  .footer-table tr:last-child td:first-child { border-radius: 9px 0 0 9px; }
+  .footer-table tr:last-child td:last-child { border-radius: 0 9px 9px 0; }
+
+  /* 14 günlük fark kartı */
+  .fark-card {
+    background: var(--fark-bg);
+    border: 1px solid var(--fark-border);
+    scroll-margin-top: 150px;
+  }
+  .fark-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .fark-title { font-weight: 800; font-size: 0.95rem; color: #78350f; }
+  .fark-sub { font-size: 0.74rem; font-weight: 700; color: #92400e; margin-top: 2px; }
+  .fark-badge {
+    flex-shrink: 0;
+    background: #f59e0b;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 99px;
+  }
+  .fark-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .fark-kpi {
+    background: #fff;
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    padding: 9px 4px;
+    text-align: center;
+  }
+  .fark-kpi b { display: block; font-size: 1.25rem; font-weight: 800; color: #b45309; line-height: 1.2; }
+  .fark-kpi span { display: block; font-size: 0.66rem; font-weight: 700; color: #92400e; margin-top: 2px; }
+  .cmp-table { background: #fff; border: 1px solid #fde68a; border-radius: 12px; overflow: hidden; }
+  .cmp-table thead { background: #fef3c7; border-bottom: 1px solid #fde68a; }
+  .cmp-table th { text-transform: none; font-size: 0.7rem; color: #78350f; padding: 9px 8px; }
+  .cmp-table th.num, .cmp-table td.num { text-align: right; white-space: nowrap; }
+  .cmp-table td { padding: 9px 8px; font-size: 0.8rem; border-bottom: 1px solid #fef3c7; }
+  .cmp-table tbody tr:last-child td { border-bottom: none; font-weight: 800; background: #fffbeb; }
+  .cmp-table td.num { font-weight: 800; color: var(--primary-dark); }
+  .cmp-table td.num.f { color: #b45309; }
+  .fark-note { font-size: 0.7rem; color: #92400e; line-height: 1.45; margin-top: 10px; }
+
+  /* Dışa aktarma */
+  .export-card { padding: 12px; }
+  .export-card .export-bar { margin-top: 0; }
+  .btn-export { border-radius: 12px; padding: 12px 10px; box-shadow: var(--shadow-sm); }
+
+  /* Alt sayfa (modal) */
+  .modal-sheet {
+    padding: 10px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+    animation: sheetUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    max-height: 86vh;
+    overflow-y: auto;
+  }
+  .modal-sheet::before {
+    content: "";
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 4px;
+    background: #cbd5e1;
+    margin: 0 auto 14px;
+  }
+  @keyframes sheetUp { from { transform: translateY(40px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+  .modal-opt-btn.sel { background: #dbeafe; border-color: #1d4ed8; color: #1e3a8a; }
+  .modal-opt-btn.alt { background: #eff6ff; border-color: #93c5fd; color: #1e3a8a; }
+
+  .toast { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); max-width: 92vw; overflow: hidden; text-overflow: ellipsis; }
+
+  .live-link { text-align: center; font-size: 0.7rem; color: #94a3b8; margin-top: 8px; }
+  .live-link a { color: #64748b; font-weight: 700; text-decoration: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  /* =========================================================
+     v3 GÖRSEL YENİLEME
+     ========================================================= */
+  .cal-cell { min-height: 72px; padding: 5px 3px 6px; }
+  .cal-day-num { font-size: 0.86rem; }
+  .cal-shift-badge { font-size: 0.66rem; padding: 4px 1px; border-radius: 6px; }
+  .cal-hol-dot { font-size: 0.55rem; }
+  .cal-cell:active:not(.empty) { transform: scale(0.94); }
+
+  /* Lejant */
+  .legend-item { padding: 5px 9px; border-radius: 99px; box-shadow: var(--shadow-sm); }
+  .dot { border-radius: 50%; width: 10px; height: 10px; }
+
+  /* Gün penceresi */
+  .modal-metrics { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 12px; }
+  .modal-metrics span {
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 99px;
+  }
+  .modal-metrics span.hol { background: #fee2e2; color: #b91c1c; }
+  .modal-opt-btn { display: flex; align-items: center; gap: 10px; }
+  .modal-opt-btn::before {
+    content: "";
+    width: 11px;
+    height: 11px;
+    border-radius: 4px;
+    background: var(--oc, #94a3b8);
+    flex-shrink: 0;
+  }
+  .modal-opt-btn.o-day { --oc: #1d4ed8; }
+  .modal-opt-btn.o-eve { --oc: #c2410c; }
+  .modal-opt-btn.o-night { --oc: #3730a3; }
+  .modal-opt-btn.o-off { --oc: #14b8a6; }
+  .modal-opt-btn.o-leave { --oc: #16a34a; }
+  .modal-opt-btn.o-sick { --oc: #e11d48; }
+  .modal-opt-btn.alt::before { display: none; }
+
+  /* =========================================================
+     v4: sade, takvim öncelikli düzen
+     ========================================================= */
+  .app-header { padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 12px; }
+
+  /* Dönem şeridi (ay/yıl seçicinin altında) */
+  .header-period {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: -2px 0 12px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    padding: 6px 6px 6px 11px;
+    color: #1e3a8a;
+    font-size: 0.76rem;
+    font-weight: 800;
+    min-width: 0;
+  }
+  .header-period .hp-text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .header-period .hp-count { display: none; }
+  .hp-today {
+    flex-shrink: 0;
+    border: none;
+    background: #1d4ed8;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .hp-today:active { transform: scale(0.95); }
+
+  /* Özet kutuları: yumuşak pastel, kompakt */
+  .summary-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .stat-card { padding: 11px 4px 9px; border-radius: 14px; box-shadow: none; border: 1px solid transparent; }
+  .stat-card::before { display: none; }
+  .stat-val { font-size: 1.45rem; letter-spacing: -0.5px; }
+  .stat-label { font-size: 0.66rem; color: #334155; }
+  .summary-grid .stat-card:nth-child(1) { background: #eaf2ff; border-color: #cfe0fc; }
+  .summary-grid .stat-card:nth-child(2) { background: #eef1f6; border-color: #dbe1ea; }
+  .summary-grid .stat-card:nth-child(3) { background: #eeebff; border-color: #d9d4fa; }
+  .summary-grid .stat-card:nth-child(4) { background: #e5f7ee; border-color: #c6ecd8; }
+  .summary-grid .stat-card:nth-child(5) { background: #fff2de; border-color: #fbdfb0; }
+  .summary-grid .stat-card:nth-child(6) { background: #ffe8eb; border-color: #fbc9d1; }
+
+  /* Fark çipi daha kompakt */
+  .fark-chip { padding: 8px 11px; margin-bottom: 10px; font-size: 0.74rem; }
+
+  /* Lejant tek satır, yana kayar */
+  .legend { flex-wrap: nowrap; overflow-x: auto; margin-bottom: 10px; padding-bottom: 2px; scrollbar-width: none; }
+  .legend::-webkit-scrollbar { display: none; }
+  .legend-item { flex-shrink: 0; white-space: nowrap; box-shadow: none; padding: 4px 9px; font-size: 0.68rem; }
+
+  /* Takvim */
+  .cal-grid { gap: 4px; }
+  .cal-cell { min-height: 68px; padding: 5px 3px 5px; }
+  .c-off .cal-shift-badge { background: #d6f4ec; color: #0f766e; }
+  .cal-cell.c-off { background: #f2fbf8; border-color: #cdeee6; }
+  .cal-cell .cal-top { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .cal-mon-name {
+    font-size: 0.5rem;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    line-height: 1;
+    white-space: nowrap;
+    max-width: none;
+    overflow: visible;
+    color: #475569;
+  }
+  .cal-mon-name.seg1 { color: #0369a1; }
+  .cal-split {
+    grid-column: 1 / -1;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #bfdbfe, #7dd3fc);
+    margin: 4px 0;
+  }
+  .cal-cell { min-height: 72px; }
+  .cal-hol-dot { overflow-wrap: normal; word-break: normal; font-size: 0.5rem; letter-spacing: -0.1px; }
+  @media (max-width: 360px) { .cal-mon-name { font-size: 0.46rem; letter-spacing: -0.3px; } }
+  .cal-cell.dim { opacity: 0.25; }
+
+  .cal-months { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 10px; }
+  .cal-mchip {
+    border: 1.5px solid #dbe3ee;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 7px 10px;
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .cal-mchip b { display: block; font-size: 0.8rem; color: #0f172a; font-weight: 800; }
+  .cal-mchip span { display: block; font-size: 0.68rem; color: #475569; font-weight: 700; margin-top: 1px; }
+  .cal-mchip.active { border-color: #1d4ed8; background: #eff6ff; }
+  .cal-mchip.active b { color: #1d4ed8; }
+  .cal-mhint { grid-column: 1 / -1; font-size: 0.66rem; color: #94a3b8; font-weight: 600; margin-top: -3px; }
+
   @media print {
     body {
       background: #fff !important;
       padding: 0 !important;
     }
-    .app-header, .card:first-of-type, .view-switcher, .export-bar, .modal-backdrop, .drawer-backdrop, .side-drawer, .toast {
+    .app-header, .no-print, .fark-chip, .export-card, .view-switcher, .export-bar, .modal-backdrop, .drawer-backdrop, .side-drawer, .toast, .legend {
       display: none !important;
     }
     .container {
@@ -1338,7 +1638,7 @@
       </div>
     </div>
     <div class="header-right">
-      <button type="button" class="btn-icon-menu" id="btnOpenMenu">
+      <button type="button" class="btn-icon-menu" id="btnOpenMenu" aria-label="Menüyü aç">
         <span>☰</span>
         <span>Menü</span>
       </button>
@@ -1446,7 +1746,7 @@
 <div class="container">
   <div class="print-header-info" id="printHeaderInfo"></div>
 
-  <div class="card">
+  <div class="card no-print">
     <!-- Quick Period Switcher -->
     <div class="period-nav-bar">
       <button type="button" class="nav-arrow-btn" id="btnPrevMonth" title="Önceki Ay">◀</button>
@@ -1455,6 +1755,13 @@
         <select id="yearSelect" class="modern-select" aria-label="Yıl Seçimi"></select>
       </div>
       <button type="button" class="nav-arrow-btn" id="btnNextMonth" title="Sonraki Ay">▶</button>
+    </div>
+
+    <div class="header-period" id="headerPeriod" aria-live="polite">
+      <span>📅</span>
+      <span class="hp-text" id="headerPeriodText"></span>
+      <span class="hp-count" id="headerPeriodCount"></span>
+      <button type="button" class="hp-today" id="btnToday">Bugün</button>
     </div>
 
     <div class="control-grid-2">
@@ -1522,38 +1829,47 @@
   <div class="summary-grid">
     <div class="stat-card">
       <div class="stat-val" id="sumDays">0</div>
-      <div class="stat-label">İşe Gelinen Gün</div>
+      <div class="stat-label">✅ İşe Gelinen Gün</div>
       <div class="stat-sub" id="sumShiftBreakdown">Gündüz: 0 • Gece: 0</div>
     </div>
     <div class="stat-card">
       <div class="stat-val hours" id="sumTotalHours">0</div>
-      <div class="stat-label">Toplam Çalışma (Saat)</div>
+      <div class="stat-label">🕒 Çalışma (Saat)</div>
     </div>
     <div class="stat-card">
       <div class="stat-val night" id="sumNightHours">0</div>
-      <div class="stat-label">Gece Çalışması (Saat)</div>
+      <div class="stat-label">🌙 Gece (Saat)</div>
     </div>
     <div class="stat-card">
       <div class="stat-val meal" id="sumMeals">0</div>
-      <div class="stat-label">Yemek Parası (Gün)</div>
+      <div class="stat-label">🍽️ Yemek (Gün)</div>
     </div>
     <div class="stat-card">
       <div class="stat-val road" id="sumRoad">0</div>
-      <div class="stat-label">Yol Parası (Gün)</div>
+      <div class="stat-label">🚌 Yol (Gün)</div>
     </div>
     <div class="stat-card">
       <div class="stat-val holiday" id="sumHoliday">0</div>
-      <div class="stat-label">Resmi Tatil (Gün)</div>
+      <div class="stat-label">🇹🇷 Tatil (Gün)</div>
     </div>
   </div>
+
+  <button type="button" class="fark-chip" id="farkChip" hidden>
+    <span class="fc-ico">🟡</span>
+    <span class="fc-txt" id="farkChipText"></span>
+    <span class="fc-go">Gör ↓</span>
+  </button>
 
   <div class="legend">
     <div class="legend-item"><span class="dot" style="background:#3b82f6;"></span>Gündüz</div>
     <div class="legend-item"><span class="dot" style="background:#f97316;"></span>Akşam (16-24)</div>
     <div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>Gece</div>
-    <div class="legend-item"><span class="dot" style="background:#facc15;"></span>Hafta Sonu</div>
+    <div class="legend-item"><span class="dot" style="background:#fbbf24;"></span>Hafta Sonu</div>
     <div class="legend-item"><span class="dot" style="background:#ef4444;"></span>Resmi Tatil</div>
-    <div class="legend-item"><span class="dot" style="background:#10b981;"></span>Yıllık İzin</div>
+    <div class="legend-item"><span class="dot" style="background:#14b8a6;"></span>İzin</div>
+    <div class="legend-item"><span class="dot" style="background:#16a34a;"></span>Yıllık İzin</div>
+    <div class="legend-item"><span class="dot" style="background:#e11d48;"></span>Rapor</div>
+    <div class="legend-item" id="legendFark" style="display:none;"><span class="dot" style="background:#f59e0b;"></span>14 Günlük Fark</div>
   </div>
 
   <div class="calendar-card" id="calendarView">
@@ -1561,6 +1877,7 @@
       <span id="calPeriodTitle">Aylık Nöbet Listesi</span>
       <span style="font-size:0.7rem; color:var(--text-muted); font-weight:600;">Güne dokunup değiştirin</span>
     </div>
+    <div class="cal-months" id="calMonths" hidden></div>
     <div class="cal-grid" id="calendarGrid"></div>
   </div>
 
@@ -1579,9 +1896,7 @@
   </div>
 
   <div class="card footer-table">
-    <div style="font-weight: 800; font-size: 0.94rem; margin-bottom: 8px; color: var(--primary-dark);">
-      📊 Dönem Sonu Puantaj & Hakediş Özeti
-    </div>
+    <div class="card-title">📊 Dönem Sonu Puantaj & Hakediş Özeti</div>
     <table>
       <tbody>
         <tr>
@@ -1614,7 +1929,37 @@
         </tr>
       </tbody>
     </table>
+  </div>
 
+  <div class="card fark-card" id="farkCard" hidden>
+    <div class="fark-head">
+      <div>
+        <div class="fark-title">🟡 14 Günlük Fark Dönemi</div>
+        <div class="fark-sub" id="farkRange"></div>
+      </div>
+      <span class="fark-badge" id="farkBadge"></span>
+    </div>
+    <div class="fark-kpis">
+      <div class="fark-kpi"><b id="farkKpiDays">0</b><span>İşe Gelinen Gün</span></div>
+      <div class="fark-kpi"><b id="farkKpiHours">0</b><span>Toplam Saat</span></div>
+      <div class="fark-kpi"><b id="farkKpiNight">0</b><span>Gece Saati</span></div>
+    </div>
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th>Kalem</th>
+          <th class="num" id="farkColHead">14 Günlük</th>
+          <th class="num">Kalan Dönem</th>
+        </tr>
+      </thead>
+      <tbody id="farkBody"></tbody>
+    </table>
+    <div class="fark-note">
+      Genel dönem toplamı yukarıdaki özet tablosundadır. <b>Kalan Dönem</b> = Genel toplam − 14 günlük fark dönemi.
+    </div>
+  </div>
+
+  <div class="card export-card">
     <div class="export-bar">
       <button type="button" class="btn-export btn-excel" id="btnExportExcel">
         📥 Excel (.xls) İndir
@@ -1631,8 +1976,8 @@
     </div>
   </div>
 
-  <div style="text-align:center; font-size:0.72rem; color:#64748b; margin-top:8px;">
-    Canlı Bağlantı: <a href="https://dogan08ay.github.io/nobet-puantaj/" style="color:#1d4ed8; font-weight:700; text-decoration:none;">https://dogan08ay.github.io/nobet-puantaj/</a>
+  <div class="live-link">
+    Canlı Bağlantı: <a href="https://dogan08ay.github.io/nobet-puantaj/">https://dogan08ay.github.io/nobet-puantaj/</a>
   </div>
 </div>
 
@@ -1643,6 +1988,7 @@
       <span id="modalDateTitle">Tarih Seçimi</span>
       <button type="button" id="closeModalBtn" style="border:none; background:#e2e8f0; padding:6px 12px; border-radius:8px; font-weight:800; cursor:pointer;">Kapat</button>
     </div>
+    <div class="modal-metrics" id="modalMetrics"></div>
     <div class="modal-options" id="modalOptions"></div>
     <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between;">
       <span style="font-size:0.85rem; font-weight:700;">Resmi Tatil Olarak İşaretle</span>
@@ -1661,6 +2007,42 @@
   ];
   const DAYS_TR = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
   const DAYS_SHORT = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+
+  // 15-14 dönem sisteminde Aralık puantajının bittiği gün (Ocak ayı). Aralık: 15 Aralık - 14 Ocak.
+  // Ocak puantajı bundan bir gün sonra (15 Ocak) başlar.
+  const DEC_PERIOD_END_DAY = 14;
+  // Zam dönemlerinde (Ocak ve Temmuz) 1. günden itibaren ayrıca izlenen fark günü sayısı
+  const FARK_DAYS = 14;
+  const FARK_MONTHS = [0, 6]; // 0 = Ocak, 6 = Temmuz
+
+  const SUMMARY_FIELDS = ["totalDays", "totalHours", "totalNight", "totalMeals", "totalRoad", "totalHolDays", "totalHolHours"];
+  const SUMMARY_ROWS = [
+    ["İşe Gelinen Gün", "totalDays", "Gün"],
+    ["Yol Parası Günü", "totalRoad", "Gün"],
+    ["Yemek Parası Günü", "totalMeals", "Gün"],
+    ["Gece Çalışması", "totalNight", "Saat"],
+    ["Resmi Tatil Günü", "totalHolDays", "Gün"],
+    ["Resmi Tatil Saati", "totalHolHours", "Saat"],
+    ["Toplam Fiili Çalışma", "totalHours", "Saat"]
+  ];
+
+  function esc(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function fmtLong(d) {
+    return `${d.getDate()} ${MONTHS_TR[d.getMonth()]} ${d.getFullYear()}`;
+  }
+
+  function fmtShort(d) {
+    return `${d.getDate()} ${MONTHS_TR[d.getMonth()].slice(0, 3)} ${d.getFullYear()}`;
+  }
+
+  function fmtNum(n) {
+    return (Math.round(n * 100) / 100).toString().replace(".", ",");
+  }
 
   const FIXED_HOLIDAYS = {
     "01-01": "Yılbaşı",
@@ -1699,6 +2081,7 @@
   };
 
   let activeModalIndex = null;
+  let calFocusSeg = null;
 
   // Generate high-res PNG data URL for apple-touch-icon from SVG
   function setupAppIcons() {
@@ -1866,24 +2249,31 @@
     });
   }
 
+  function getPeriodRange(year, month) {
+    if (state.period === "1-30") {
+      return { start: new Date(year, month, 1), end: new Date(year, month + 1, 0) };
+    }
+    if (month === 11) {
+      // Aralık puantajı: 15 Aralık - 15 Ocak
+      return { start: new Date(year, 11, 15), end: new Date(year + 1, 0, DEC_PERIOD_END_DAY) };
+    }
+    if (month === 0) {
+      // Ocak puantajı: Aralık puantajının bittiği günün ertesinden 14 Şubat'a
+      return { start: new Date(year, 0, DEC_PERIOD_END_DAY + 1), end: new Date(year, 1, 14) };
+    }
+    // Haziran puantajı dahil diğer aylar: 15 - ertesi ayın 14'ü (Haziran: 15 Haziran - 14 Temmuz)
+    return { start: new Date(year, month, 15), end: new Date(year, month + 1, 14) };
+  }
+
   function getPeriodDates() {
     const year = parseInt(document.getElementById("yearSelect").value, 10);
     const month = parseInt(document.getElementById("monthSelect").value, 10);
+    const range = getPeriodRange(year, month);
     const dates = [];
-
-    if (state.period === "1-30") {
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
-      for (let d = 1; d <= daysInMonth; d++) {
-        dates.push(new Date(year, month, d));
-      }
-    } else {
-      const start = new Date(year, month, 15);
-      const end = new Date(year, month + 1, 14);
-      let curr = new Date(start);
-      while (curr <= end) {
-        dates.push(new Date(curr));
-        curr.setDate(curr.getDate() + 1);
-      }
+    const curr = new Date(range.start);
+    while (curr <= range.end) {
+      dates.push(new Date(curr));
+      curr.setDate(curr.getDate() + 1);
     }
     return dates;
   }
@@ -1891,13 +2281,43 @@
   function getPeriodLabelText() {
     const year = parseInt(document.getElementById("yearSelect").value, 10);
     const month = parseInt(document.getElementById("monthSelect").value, 10);
+    const range = getPeriodRange(year, month);
     if (state.period === "1-30") {
-      return `${MONTHS_TR[month]} ${year} (1 - ${new Date(year, month + 1, 0).getDate()} ${MONTHS_TR[month]})`;
-    } else {
-      const nextMonth = (month + 1) % 12;
-      const nextYear = month === 11 ? year + 1 : year;
-      return `15 ${MONTHS_TR[month]} ${year} - 14 ${MONTHS_TR[nextMonth]} ${nextYear}`;
+      return `${MONTHS_TR[month]} ${year} (1 - ${range.end.getDate()} ${MONTHS_TR[month]})`;
     }
+    return `${fmtLong(range.start)} - ${fmtLong(range.end)}`;
+  }
+
+  // Seçili dönemin içindeki "14 günlük fark" penceresi (1-14 Ocak / 1-14 Temmuz)
+  function getFarkInfo(dates) {
+    const sub = dates.filter(d => FARK_MONTHS.includes(d.getMonth()) && d.getDate() <= FARK_DAYS);
+    if (!sub.length) return null;
+    const first = sub[0];
+    const last = sub[sub.length - 1];
+    return {
+      dates: sub,
+      keys: new Set(sub.map(formatDateKey)),
+      label: `${first.getDate()} - ${last.getDate()} ${MONTHS_TR[first.getMonth()]} ${first.getFullYear()}`,
+      monthName: MONTHS_TR[first.getMonth()]
+    };
+  }
+
+  function subtractSummary(a, b) {
+    const out = {};
+    SUMMARY_FIELDS.forEach(k => { out[k] = Math.round(((a[k] || 0) - (b[k] || 0)) * 100) / 100; });
+    return out;
+  }
+
+  function getCurrentPeriodMonthYear(now) {
+    const d = now.getDate();
+    const m = now.getMonth();
+    const y = now.getFullYear();
+    if (state.period === "1-30") return { month: m, year: y };
+    if (m === 0) {
+      return d <= DEC_PERIOD_END_DAY ? { month: 11, year: y - 1 } : { month: 0, year: y };
+    }
+    if (d >= 15) return { month: m, year: y };
+    return { month: m - 1, year: y };
   }
 
   function getDefaultHolidayInfo(date) {
@@ -2021,16 +2441,6 @@
 
     updateAutoHint();
     saveState();
-    const panelEl = document.getElementById("collapsiblePanel");
-    const toggleBtn = document.getElementById("btnTogglePanel");
-    if (panelEl && toggleBtn) {
-      toggleBtn.addEventListener("click", () => {
-        const isOpen = panelEl.classList.toggle("open");
-        toggleBtn.textContent = isOpen ? "Kapat" : "Aç";
-        toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
-      });
-    }
-
     renderAll();
   }
 
@@ -2173,22 +2583,59 @@
 
     const year = parseInt(document.getElementById("yearSelect").value, 10);
     const month = parseInt(document.getElementById("monthSelect").value, 10);
+    const range = getPeriodRange(year, month);
     document.getElementById("calPeriodTitle").textContent =
       state.period === "1-30"
         ? `${MONTHS_TR[month]} ${year} Nöbet Takvimi`
-        : `15 ${MONTHS_TR[month]} - 14 ${MONTHS_TR[(month + 1) % 12]} Takvimi`;
+        : `${range.start.getDate()} ${MONTHS_TR[range.start.getMonth()]} - ${range.end.getDate()} ${MONTHS_TR[range.end.getMonth()]} Takvimi`;
+    const farkInfo = getFarkInfo(dates);
+    const todayKey = formatDateKey(new Date());
 
     DAYS_SHORT.forEach((d, idx) => {
       const el = document.createElement("div");
-      el.className = "cal-weekday";
-      if (idx >= 5) {
-        el.style.color = "#b45309";
-        el.style.background = "#fef08a";
-        el.style.borderRadius = "6px";
-      }
+      el.className = "cal-weekday" + (idx >= 5 ? " is-we" : "");
       el.textContent = d;
       grid.appendChild(el);
     });
+
+    // Ay bölümleri (ör. Aralık 15-31 ve Ocak 1-14)
+    const segs = [];
+    dates.forEach(d => {
+      const k = d.getFullYear() * 12 + d.getMonth();
+      let sg = segs[segs.length - 1];
+      if (!sg || sg.key !== k) {
+        sg = { key: k, dates: [] };
+        segs.push(sg);
+      }
+      sg.dates.push(d);
+    });
+    const multiMonth = segs.length > 1;
+    if (calFocusSeg !== null && !segs.some(sg => sg.key === calFocusSeg)) calFocusSeg = null;
+
+    const chipsEl = document.getElementById("calMonths");
+    chipsEl.innerHTML = "";
+    chipsEl.hidden = !multiMonth;
+    chipsEl.style.gridTemplateColumns = `repeat(${segs.length}, 1fr)`;
+    if (multiMonth) {
+      segs.forEach(sg => {
+        const sm = computePeriodSummary(sg.dates);
+        const first = sg.dates[0];
+        const last = sg.dates[sg.dates.length - 1];
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "cal-mchip" + (calFocusSeg === sg.key ? " active" : "");
+        chip.innerHTML = `<b>${MONTHS_TR[first.getMonth()]} ${first.getDate()}–${last.getDate()}</b><span>${fmtNum(sm.totalDays)} gün • ${fmtNum(sm.totalHours)} saat</span>`;
+        chip.addEventListener("click", () => {
+          calFocusSeg = calFocusSeg === sg.key ? null : sg.key;
+          renderCalendar(dates);
+        });
+        chipsEl.appendChild(chip);
+      });
+      const hint = document.createElement("div");
+      hint.className = "cal-mhint";
+      hint.textContent = "Aya dokunursanız takvimde yalnızca o ay öne çıkar.";
+      chipsEl.appendChild(hint);
+    }
 
     const firstDow = (dates[0].getDay() + 6) % 7;
     for (let i = 0; i < firstDow; i++) {
@@ -2197,7 +2644,37 @@
       grid.appendChild(empty);
     }
 
+    let cellCount = firstDow;
+    let prevSeg = null;
+
     dates.forEach((date, idx) => {
+      const segKey = date.getFullYear() * 12 + date.getMonth();
+      const segIdx = segs.findIndex(sg => sg.key === segKey);
+
+      // Yeni ay: bir alt satıra geç, aynı gün sütunundan devam et
+      if (prevSeg !== null && segKey !== prevSeg) {
+        const rem = cellCount % 7;
+        if (rem) {
+          for (let i = 0; i < 7 - rem; i++) {
+            const empty = document.createElement("div");
+            empty.className = "cal-cell empty";
+            grid.appendChild(empty);
+          }
+        }
+        const split = document.createElement("div");
+        split.className = "cal-split";
+        grid.appendChild(split);
+        const pad = (date.getDay() + 6) % 7;
+        for (let i = 0; i < pad; i++) {
+          const empty = document.createElement("div");
+          empty.className = "cal-cell empty";
+          grid.appendChild(empty);
+        }
+        cellCount = pad;
+      }
+      prevSeg = segKey;
+      cellCount++;
+
       const options = getShiftOptions(date);
       const dow = date.getDay();
       const isWeekend = dow === 0 || dow === 6;
@@ -2210,25 +2687,37 @@
       cell.className = "cal-cell";
       if (isWeekend) cell.classList.add("is-weekend");
       if (hol) cell.classList.add("is-holiday");
+      const dayKey = formatDateKey(date);
+      if (calFocusSeg !== null && segKey !== calFocusSeg) cell.classList.add("dim");
+      if (dayKey === todayKey) cell.classList.add("is-today");
+      if (farkInfo && farkInfo.keys.has(dayKey)) cell.classList.add("in-fark");
 
       if (shiftCode === "08-20" || shiftCode === "08-16") cell.classList.add("c-day");
       else if (shiftCode === "16-24") cell.classList.add("c-evening");
       else if (shiftCode === "20-08" || shiftCode === "24-08") cell.classList.add("c-night");
       else if (shiftCode === "YILLIK") cell.classList.add("c-leave");
+      else if (shiftCode === "RAPOR") cell.classList.add("c-sick");
       else cell.classList.add("c-off");
-
-      const monTag = state.period === "15-14" ? MONTHS_TR[date.getMonth()].slice(0, 3) : "";
 
       cell.innerHTML = `
         <div class="cal-top">
           <span class="cal-day-num">${date.getDate()}</span>
-          <span class="cal-mon-tag">${monTag}</span>
+          ${multiMonth ? `<span class="cal-mon-name seg${segIdx}">${MONTHS_TR[date.getMonth()]}</span>` : ""}
         </div>
         ${hol ? `<div class="cal-hol-dot">${holName || "Tatil"}</div>` : ""}
         <div class="cal-shift-badge">${optObj.short}${(state.manualOverrides && state.manualOverrides[formatDateKey(date)]) ? "*" : ""}</div>
       `;
 
+      cell.setAttribute("role", "button");
+      cell.tabIndex = 0;
+      cell.setAttribute("aria-label", `${fmtLong(date)} ${DAYS_TR[date.getDay()]}, vardiya: ${optObj.label}${hol ? ", resmi tatil" : ""}`);
       cell.addEventListener("click", () => openDayModal(idx));
+      cell.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openDayModal(idx);
+        }
+      });
       grid.appendChild(cell);
     });
   }
@@ -2253,6 +2742,9 @@
       if (shiftCode === "08-20" || shiftCode === "08-16") tr.classList.add("shift-day");
       else if (shiftCode === "16-24") tr.classList.add("shift-evening");
       else if (shiftCode === "20-08" || shiftCode === "24-08") tr.classList.add("shift-night");
+      else if (shiftCode === "YILLIK") tr.classList.add("shift-leave");
+      else if (shiftCode === "RAPOR") tr.classList.add("shift-sick");
+      else tr.classList.add("shift-off");
 
       const tdDate = document.createElement("td");
       const dateStr = `${String(date.getDate()).padStart(2, "0")}.${String(date.getMonth() + 1).padStart(2, "0")}.${date.getFullYear()}`;
@@ -2352,6 +2844,51 @@
     document.getElementById("tblHolidayDays").textContent = `${s.totalHolDays} Gün`;
     document.getElementById("tblHolidayHours").textContent = `${s.totalHolHours} Saat`;
     document.getElementById("tblTotalHours").textContent = `${s.totalHours} Saat`;
+
+    updateHeaderPeriod(dates);
+    renderFark(dates, s);
+  }
+
+  function updateHeaderPeriod(dates) {
+    const first = dates[0];
+    const last = dates[dates.length - 1];
+    document.getElementById("headerPeriodText").textContent = `${fmtShort(first)} - ${fmtShort(last)}`;
+    document.getElementById("headerPeriodCount").textContent = `${dates.length} gün`;
+  }
+
+  function renderFark(dates, totalSummary) {
+    const chip = document.getElementById("farkChip");
+    const card = document.getElementById("farkCard");
+    const legend = document.getElementById("legendFark");
+    const info = getFarkInfo(dates);
+
+    if (!info) {
+      chip.hidden = true;
+      card.hidden = true;
+      legend.style.display = "none";
+      return;
+    }
+
+    const f = computePeriodSummary(info.dates);
+    const rest = subtractSummary(totalSummary, f);
+
+    legend.style.display = "flex";
+    chip.hidden = false;
+    card.hidden = false;
+
+    document.getElementById("farkChipText").innerHTML =
+      `<b>14 günlük fark dönemi var:</b> ${esc(info.label)}<br>${fmtNum(f.totalDays)} gün • ${fmtNum(f.totalHours)} saat çalışma`;
+
+    document.getElementById("farkRange").textContent = info.label;
+    document.getElementById("farkBadge").textContent = `${info.dates.length} gün`;
+    document.getElementById("farkColHead").textContent = `1-${FARK_DAYS} ${info.monthName}`;
+    document.getElementById("farkKpiDays").textContent = fmtNum(f.totalDays);
+    document.getElementById("farkKpiHours").textContent = fmtNum(f.totalHours);
+    document.getElementById("farkKpiNight").textContent = fmtNum(f.totalNight);
+
+    document.getElementById("farkBody").innerHTML = SUMMARY_ROWS.map(r =>
+      `<tr><td>${r[0]}</td><td class="num f">${fmtNum(f[r[1]])} ${r[2]}</td><td class="num">${fmtNum(rest[r[1]])} ${r[2]}</td></tr>`
+    ).join("");
   }
 
   /* SIDE DRAWER, ARCHIVE & BACKUP FUNCTIONS */
@@ -2403,6 +2940,10 @@
       meal: state.meal,
       personName: state.personName || "",
       summary,
+      fark: (() => {
+        const fi = getFarkInfo(dates);
+        return fi ? { label: fi.label, summary: computePeriodSummary(fi.dates) } : null;
+      })(),
       daysSnapshot
     };
 
@@ -2507,6 +3048,29 @@
     reader.readAsDataURL(blob);
   }
 
+  function excelSummaryRow(label, sum, bg) {
+    return `
+          <tr style="background:${bg}; font-weight:bold;">
+            <td colspan="4" style="text-align:right;">${label}</td>
+            <td style="text-align:center;">${sum.totalDays}</td>
+            <td style="text-align:center;">${sum.totalHours}</td>
+            <td style="text-align:center;">${sum.totalNight}</td>
+            <td style="text-align:center;">${sum.totalMeals}</td>
+            <td style="text-align:center;">${sum.totalRoad}</td>
+            <td style="text-align:center;">${sum.totalHolHours}</td>
+          </tr>`;
+  }
+
+  function excelFarkBlock(totalSummary, farkLabel, farkSummary) {
+    if (!farkSummary) return "";
+    const rest = subtractSummary(totalSummary, farkSummary);
+    return `
+          <tr><td colspan="10"></td></tr>
+          <tr><th colspan="10" style="background:#b45309; color:#ffffff; font-size:13px;">14 GÜNLÜK FARK DÖNEMİ - ${esc(farkLabel)}</th></tr>
+          ${excelSummaryRow("14 GÜNLÜK FARK TOPLAMI:", farkSummary, "#fef3c7")}
+          ${excelSummaryRow("KALAN DÖNEM TOPLAMI:", rest, "#f1f5f9")}`;
+  }
+
   function exportArchiveItemExcel(id) {
     const item = state.archives.find(a => a.id === id);
     if (!item) return;
@@ -2547,8 +3111,8 @@
       <head><meta charset="UTF-8"></head>
       <body>
         <table border="1" cellspacing="0" cellpadding="5" style="border-collapse:collapse; font-family:Arial, sans-serif; font-size:12px;">
-          <tr><th colspan="10" style="background:#1e3a8a; color:#fff; font-size:14px;">ARŞİV PUANTAJ ÇİZELGESİ - ${item.title}</th></tr>
-          <tr><td colspan="2"><b>Personel:</b></td><td colspan="3">${pName}</td><td colspan="2"><b>Dönem:</b></td><td colspan="3">${item.periodLabel}</td></tr>
+          <tr><th colspan="10" style="background:#1e3a8a; color:#fff; font-size:14px;">ARŞİV PUANTAJ ÇİZELGESİ - ${esc(item.title)}</th></tr>
+          <tr><td colspan="2"><b>Personel:</b></td><td colspan="3">${esc(pName)}</td><td colspan="2"><b>Dönem:</b></td><td colspan="3">${esc(item.periodLabel)}</td></tr>
           <tr><td colspan="2"><b>Sistem:</b></td><td colspan="3">${sysText}</td><td colspan="2"><b>Yemek:</b></td><td colspan="3">${mealText}</td></tr>
           <tr style="background:#e2e8f0; font-weight:bold;">
             <th>Tarih</th><th>Gün</th><th>Gün Türü</th><th>Vardiya</th><th>Gün</th><th>Saat</th><th>Gece</th><th>Yemek</th><th>Yol</th><th>Tatil Saat</th>
@@ -2563,6 +3127,7 @@
             <td style="text-align:center;">${s.totalRoad}</td>
             <td style="text-align:center;">${s.totalHolHours}</td>
           </tr>
+          ${item.fark ? excelFarkBlock(s, item.fark.label, item.fark.summary) : ""}
         </table>
       </body>
       </html>
@@ -2599,12 +3164,13 @@
       el.className = "archive-item";
       el.innerHTML = `
         <div class="archive-item-top">
-          <div class="archive-item-title">${item.title}</div>
+          <div class="archive-item-title">${esc(item.title)}</div>
         </div>
         <div class="archive-item-meta">
-          📅 ${item.periodLabel} • 🕒 ${item.createdAt}<br>
+          📅 ${esc(item.periodLabel)} • 🕒 ${esc(item.createdAt)}<br>
           ⚙️ ${sysLabel} • 🍽️ Yemek: ${mealLabel}
         </div>
+        ${item.fark ? `<div class="archive-item-meta" style="background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:5px 8px;color:#92400e;font-weight:700;">🟡 14 Günlük Fark (${esc(item.fark.label)}): ${fmtNum(item.fark.summary.totalDays)} gün • ${fmtNum(item.fark.summary.totalHours)} saat • gece ${fmtNum(item.fark.summary.totalNight)} saat</div>` : ""}
         <div class="archive-summary-grid">
           <div class="arc-stat">
             <div class="arc-stat-val c-blue">${s.totalDays || 0} Gün</div>
@@ -2749,9 +3315,9 @@
           </tr>
           <tr>
             <td colspan="2"><b>Personel:</b></td>
-            <td colspan="3">${pName}</td>
+            <td colspan="3">${esc(pName)}</td>
             <td colspan="2"><b>Dönem:</b></td>
-            <td colspan="3">${periodText}</td>
+            <td colspan="3">${esc(periodText)}</td>
           </tr>
           <tr>
             <td colspan="2"><b>Vardiya Sistemi:</b></td>
@@ -2782,6 +3348,10 @@
             <td style="text-align:center;">${s.totalRoad} Gün</td>
             <td style="text-align:center;">${s.totalHolHours} Saat (${s.totalHolDays} Gün)</td>
           </tr>
+          ${(() => {
+            const fi = getFarkInfo(dates);
+            return fi ? excelFarkBlock(s, fi.label, computePeriodSummary(fi.dates)) : "";
+          })()}
         </table>
       </body>
       </html>
@@ -2803,7 +3373,7 @@
     const printHeader = document.getElementById("printHeaderInfo");
     printHeader.innerHTML = `
       <h2 style="font-size:16px; margin-bottom:4px;">AYLIK NÖBET VE PUANTAJ ÇİZELGESİ</h2>
-      <div style="font-size:12px;"><b>Personel:</b> ${pName} &nbsp;|&nbsp; <b>Dönem:</b> ${periodText} &nbsp;|&nbsp; <b>Sistem:</b> ${sysText}</div>
+      <div style="font-size:12px;"><b>Personel:</b> ${esc(pName)} &nbsp;|&nbsp; <b>Dönem:</b> ${esc(periodText)} &nbsp;|&nbsp; <b>Sistem:</b> ${sysText}</div>
     `;
     window.print();
   }
@@ -2825,10 +3395,25 @@
       `🌙 Gece Çalışması: ${s.totalNight} Saat`,
       `🍽️ Yemek Parası: ${s.totalMeals} Gün`,
       `🚌 Yol Parası: ${s.totalRoad} Gün`,
-      `🇹🇷 Resmi Tatil Çalışması: ${s.totalHolDays} Gün (${s.totalHolHours} Saat)`,
-      `------------------------`,
-      `📋 *Çalışılan Günler:*`
+      `🇹🇷 Resmi Tatil Çalışması: ${s.totalHolDays} Gün (${s.totalHolHours} Saat)`
     ];
+
+    const farkInfo = getFarkInfo(dates);
+    if (farkInfo) {
+      const f = computePeriodSummary(farkInfo.dates);
+      lines.push(
+        `------------------------`,
+        `🟡 *14 GÜNLÜK FARK (${farkInfo.label})*`,
+        `✅ İşe Gelinen Gün: ${fmtNum(f.totalDays)} Gün`,
+        `🕒 Toplam Çalışma: ${fmtNum(f.totalHours)} Saat`,
+        `🌙 Gece Çalışması: ${fmtNum(f.totalNight)} Saat`,
+        `🍽️ Yemek Parası: ${fmtNum(f.totalMeals)} Gün`,
+        `🚌 Yol Parası: ${fmtNum(f.totalRoad)} Gün`,
+        `🇹🇷 Resmi Tatil Çalışması: ${fmtNum(f.totalHolDays)} Gün (${fmtNum(f.totalHolHours)} Saat)`
+      );
+    }
+
+    lines.push(`------------------------`, `📋 *Çalışılan Günler:*`);
 
     dates.forEach(date => {
       const shiftCode = getShiftForDate(date);
@@ -2869,15 +3454,16 @@
     const options = getShiftOptions(date);
     const currentShift = getShiftForDate(date);
 
+    const dm = calcDayMetrics(currentShift, isHoliday(date), date);
+    document.getElementById("modalMetrics").innerHTML = dm.worked
+      ? `<span>⏱️ ${dm.totalHours} saat</span>${dm.nightHours ? `<span>🌙 ${dm.nightHours} gece</span>` : ""}<span>🚌 ${dm.road} yol</span><span>🍽️ ${dm.meals} yemek</span>${dm.holidayHours ? `<span class="hol">🇹🇷 ${dm.holidayHours} saat tatil</span>` : ""}`
+      : `<span>Bu gün çalışma yok</span>${dm.holidayHours ? `<span class="hol">🇹🇷 ${dm.holidayHours} saat tatil</span>` : ""}`;
+
     options.forEach(opt => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "modal-opt-btn";
-      if (opt.code === currentShift) {
-        btn.style.background = "#dbeafe";
-        btn.style.borderColor = "#1d4ed8";
-        btn.style.color = "#1e3a8a";
-      }
+      const oc = { "08-20": "o-day", "08-16": "o-day", "16-24": "o-eve", "20-08": "o-night", "24-08": "o-night", "OFF": "o-off", "YILLIK": "o-leave", "RAPOR": "o-sick", "REVERT_CYCLE": "alt" }[opt.code] || "";
+      btn.className = `modal-opt-btn ${oc}` + (opt.code === currentShift ? " sel" : "");
       btn.textContent = opt.label;
       btn.addEventListener("click", () => {
         closeDayModal();
@@ -2889,10 +3475,7 @@
     if (state.system === "12") {
       const anchorBtn = document.createElement("button");
       anchorBtn.type = "button";
-      anchorBtn.className = "modal-opt-btn";
-      anchorBtn.style.background = "#eff6ff";
-      anchorBtn.style.borderColor = "#93c5fd";
-      anchorBtn.style.color = "#1e3a8a";
+      anchorBtn.className = "modal-opt-btn alt";
       anchorBtn.textContent = "⚡ Bu Günü Döngü Başlangıcı Yap (08-20 ile Tüm Aylara Hizala)";
       anchorBtn.addEventListener("click", () => {
         closeDayModal();
@@ -3030,6 +3613,12 @@
       yearSel.appendChild(opt);
     }
 
+    const cur = getCurrentPeriodMonthYear(now);
+    if (cur.year >= 2024 && cur.year <= 2035) {
+      monthSel.value = cur.month;
+      yearSel.value = cur.year;
+    }
+
     monthSel.addEventListener("change", renderAll);
     yearSel.addEventListener("change", renderAll);
     document.getElementById("btnPrevMonth").addEventListener("click", () => shiftMonthBy(-1));
@@ -3061,6 +3650,31 @@
     syncSegmentedUI("mealSeg", state.meal);
     syncSegmentedUI("autoSeg", state.autoMode);
     updateAutoHint();
+
+    const panelEl = document.getElementById("collapsiblePanel");
+    const toggleBtn = document.getElementById("btnTogglePanel");
+    if (panelEl && toggleBtn) {
+      toggleBtn.addEventListener("click", () => {
+        const isOpen = panelEl.classList.toggle("open");
+        toggleBtn.textContent = isOpen ? "Kapat" : "Aç";
+        toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      });
+    }
+
+    document.getElementById("btnToday").addEventListener("click", () => {
+      const c = getCurrentPeriodMonthYear(new Date());
+      if (c.year >= 2024 && c.year <= 2035) {
+        monthSel.value = c.month;
+        yearSel.value = c.year;
+        renderAll();
+        showToast("📅 Bugünün dönemine gidildi");
+      }
+    });
+
+    document.getElementById("farkChip").addEventListener("click", () => {
+      const card = document.getElementById("farkCard");
+      if (card && !card.hidden) card.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
 
     document.getElementById("btnViewCal").addEventListener("click", () => setViewMode("calendar"));
     document.getElementById("btnViewList").addEventListener("click", () => setViewMode("list"));
