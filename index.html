@@ -1587,7 +1587,9 @@
   .legend-item[style*="display: flex"] { display: flex !important; }
 
   /* Hafta sonu: farklı renkli çerçeve (tatil kırmızı çerçeve ile ayrılır) */
-  .cal-grid .cal-cell.is-weekend { border: 2px solid #eab308; box-shadow: none; }
+  .cal-grid .cal-cell.is-weekend { background: #fde047; border: 2px solid #ca8a04; box-shadow: none; }
+  .cal-grid .cal-cell.is-weekend .cal-day-num { color: #713f12; }
+  .cal-grid .cal-cell.is-weekend .cal-mon-name { color: #713f12; }
   .cal-grid .cal-cell.is-holiday { border: 2px solid #dc2626; }
 
   /* Resmi tatil rozeti (T1 / T2) */
@@ -2009,7 +2011,7 @@
     <div class="legend-item"><span class="dot" style="background:#3b82f6;"></span>C 08-20 Gündüz</div>
     <div class="legend-item"><span class="dot" style="background:#f97316;"></span>Akşam 16-24</div>
     <div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>D 20-08 Gece</div>
-    <div class="legend-item"><span class="dot" style="background:#fff;border:2px solid #eab308;"></span>Hafta Sonu</div>
+    <div class="legend-item"><span class="dot" style="background:#fde047;border:2px solid #ca8a04;"></span>Hafta Sonu</div>
     <div class="legend-item"><span class="dot" style="background:#dc2626;"></span>T1-T2 Tatil</div>
     <div class="legend-item"><span class="dot" style="background:#14b8a6;"></span>İzin</div>
     <div class="legend-item"><span class="dot" style="background:#16a34a;"></span>Yıllık İzin</div>
@@ -2128,7 +2130,7 @@
 
   // UYGULAMA SÜRÜMÜ: her yeni teslimde artırılır. build-apk.yml bu değeri okuyup
   // Android versionName'e yazar; versionCode ise GitHub çalıştırma numarasından otomatik artar.
-  const APP_VERSION = "2.2.0";
+  const APP_VERSION = "2.3.0";
 
   // 15-14 dönem sisteminde Aralık puantajının bittiği gün (Ocak ayı). Aralık: 15 Aralık - 14 Ocak.
   // Ocak puantajı bundan bir gün sonra (15 Ocak) başlar.
