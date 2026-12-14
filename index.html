@@ -1623,12 +1623,49 @@
   .dec17-card .cmp-table tbody tr:last-child td { background: #f8fbff; }
   .dec17-card .fark-note { color: #475569; }
 
+  /* =========================================================
+     v6: açılır/kapanır fark panelleri + iki satırlı rozet
+     ========================================================= */
+  .acc { border-radius: 14px; margin-bottom: 10px; overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--acc-b, #e2e8f0); }
+  .acc-fark { --acc-b: #fcd34d; background: #fffdf5; }
+  .acc-dec { --acc-b: #bfdbfe; background: #f8fbff; padding: 0; }
+  .acc-sum {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .acc-sum::-webkit-details-marker { display: none; }
+  .acc-fark .acc-sum { background: linear-gradient(135deg, #fffbeb, #fef3c7); color: #78350f; }
+  .acc-dec .acc-sum { background: linear-gradient(135deg, #eff6ff, #dbeafe); color: #1e3a8a; }
+  .acc-sum .fc-ico { font-size: 1.15rem; flex-shrink: 0; }
+  .acc-sum .fc-txt { flex: 1; min-width: 0; }
+  .acc-btn { flex-shrink: 0; font-weight: 800; border-radius: 8px; padding: 6px 11px; background: rgba(255, 255, 255, 0.8); white-space: nowrap; }
+  .acc-fark .acc-btn { color: #b45309; }
+  .acc-dec .acc-btn { color: #1d4ed8; }
+  .acc .t-close { display: none; }
+  .acc[open] .t-open { display: none; }
+  .acc[open] .t-close { display: inline; }
+  .acc-body { padding: 12px 11px 13px; }
+  .fark-badge.dec { background: #1d4ed8; }
+  .acc-body .fark-head { display: none; }
+
+  /* Takvim rozeti: harf + saat */
+  .cal-shift-badge.two { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; padding: 3px 1px; }
+  .cal-shift-badge .bl { font-size: 0.8rem; font-weight: 900; letter-spacing: 0; }
+  .cal-shift-badge .bh { font-size: 0.5rem; font-weight: 700; opacity: 0.92; letter-spacing: 0; }
+
   @media print {
     body {
       background: #fff !important;
       padding: 0 !important;
     }
-    .app-header, .no-print, .fark-chip, .export-card, .view-switcher, .export-bar, .modal-backdrop, .drawer-backdrop, .side-drawer, .toast, .legend {
+    .app-header, .no-print, .fark-chip, .acc-btn, .export-card, .view-switcher, .export-bar, .modal-backdrop, .drawer-backdrop, .side-drawer, .toast, .legend {
       display: none !important;
     }
     .container {
@@ -1904,16 +1941,74 @@
     </div>
   </div>
 
-  <button type="button" class="fark-chip" id="farkChip" hidden>
-    <span class="fc-ico">🟡</span>
-    <span class="fc-txt" id="farkChipText"></span>
-    <span class="fc-go">Gör ↓</span>
-  </button>
+  <details class="acc acc-fark" id="farkCard" hidden>
+    <summary class="acc-sum">
+      <span class="fc-ico">🟡</span>
+      <span class="fc-txt" id="farkChipText"></span>
+      <span class="acc-btn"><span class="t-open">Aç ▾</span><span class="t-close">Kapat ▴</span></span>
+    </summary>
+    <div class="acc-body">
+      <div class="fark-head">
+        <div class="fark-sub" id="farkRange"></div>
+        <span class="fark-badge" id="farkBadge"></span>
+      </div>
+      <div class="fark-kpis">
+        <div class="fark-kpi"><b id="farkKpiDays">0</b><span>İşe Gelinen Gün</span></div>
+        <div class="fark-kpi"><b id="farkKpiHours">0</b><span>Toplam Saat</span></div>
+        <div class="fark-kpi"><b id="farkKpiNight">0</b><span>Gece Saati</span></div>
+      </div>
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th>Kalem</th>
+            <th class="num" id="farkColHead">14 Günlük</th>
+            <th class="num">Kalan Dönem</th>
+          </tr>
+        </thead>
+        <tbody id="farkBody"></tbody>
+      </table>
+      <div class="fark-note">
+        Genel dönem toplamı özet tablosundadır. <b>Kalan Dönem</b> = Genel toplam − 14 günlük fark dönemi.
+      </div>
+    </div>
+  </details>
+
+  <details class="acc acc-dec dec17-card" id="dec17Card" hidden>
+    <summary class="acc-sum">
+      <span class="fc-ico">🎄</span>
+      <span class="fc-txt" id="dec17ChipText"></span>
+      <span class="acc-btn"><span class="t-open">Aç ▾</span><span class="t-close">Kapat ▴</span></span>
+    </summary>
+    <div class="acc-body">
+      <div class="fark-head">
+        <div class="fark-sub" id="dec17Title"></div>
+        <span class="fark-badge dec" id="dec17Badge"></span>
+      </div>
+      <div class="fark-kpis">
+        <div class="fark-kpi"><b id="dec17KpiDays">0</b><span>İşe Gelinen Gün</span></div>
+        <div class="fark-kpi"><b id="dec17KpiHours">0</b><span>Toplam Saat</span></div>
+        <div class="fark-kpi"><b id="dec17KpiNight">0</b><span>Gece Saati</span></div>
+      </div>
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th>Kalem</th>
+            <th class="num" id="dec17ColHead">15-31 Aralık</th>
+            <th class="num">Kalan Dönem</th>
+          </tr>
+        </thead>
+        <tbody id="dec17Body"></tbody>
+      </table>
+      <div class="fark-note">
+        Genel dönem toplamı özet tablosundadır. <b>Kalan Dönem</b> = Genel toplam − bu bölüm.
+      </div>
+    </div>
+  </details>
 
   <div class="legend">
-    <div class="legend-item"><span class="dot" style="background:#3b82f6;"></span>C · Gündüz</div>
+    <div class="legend-item"><span class="dot" style="background:#3b82f6;"></span>C 08-20 Gündüz</div>
     <div class="legend-item"><span class="dot" style="background:#f97316;"></span>Akşam 16-24</div>
-    <div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>D · Gece</div>
+    <div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>D 20-08 Gece</div>
     <div class="legend-item"><span class="dot" style="background:#fff;border:2px solid #eab308;"></span>Hafta Sonu</div>
     <div class="legend-item"><span class="dot" style="background:#dc2626;"></span>T1-T2 Tatil</div>
     <div class="legend-item"><span class="dot" style="background:#14b8a6;"></span>İzin</div>
@@ -1981,62 +2076,6 @@
     </table>
   </div>
 
-  <div class="card fark-card" id="farkCard" hidden>
-    <div class="fark-head">
-      <div>
-        <div class="fark-title">🟡 14 Günlük Fark Dönemi</div>
-        <div class="fark-sub" id="farkRange"></div>
-      </div>
-      <span class="fark-badge" id="farkBadge"></span>
-    </div>
-    <div class="fark-kpis">
-      <div class="fark-kpi"><b id="farkKpiDays">0</b><span>İşe Gelinen Gün</span></div>
-      <div class="fark-kpi"><b id="farkKpiHours">0</b><span>Toplam Saat</span></div>
-      <div class="fark-kpi"><b id="farkKpiNight">0</b><span>Gece Saati</span></div>
-    </div>
-    <table class="cmp-table">
-      <thead>
-        <tr>
-          <th>Kalem</th>
-          <th class="num" id="farkColHead">14 Günlük</th>
-          <th class="num">Kalan Dönem</th>
-        </tr>
-      </thead>
-      <tbody id="farkBody"></tbody>
-    </table>
-    <div class="fark-note">
-      Genel dönem toplamı yukarıdaki özet tablosundadır. <b>Kalan Dönem</b> = Genel toplam − 14 günlük fark dönemi.
-    </div>
-  </div>
-
-  <details class="card dec17-card" id="dec17Card" hidden>
-    <summary class="dec17-sum">
-      <span class="dec17-ttl">🎄 <span id="dec17Title">15 - 31 Aralık</span></span>
-      <span class="dec17-badge" id="dec17Badge">17 gün</span>
-      <span class="dec17-arrow">▾</span>
-    </summary>
-    <div class="dec17-body">
-      <div class="fark-kpis">
-        <div class="fark-kpi"><b id="dec17KpiDays">0</b><span>İşe Gelinen Gün</span></div>
-        <div class="fark-kpi"><b id="dec17KpiHours">0</b><span>Toplam Saat</span></div>
-        <div class="fark-kpi"><b id="dec17KpiNight">0</b><span>Gece Saati</span></div>
-      </div>
-      <table class="cmp-table">
-        <thead>
-          <tr>
-            <th>Kalem</th>
-            <th class="num" id="dec17ColHead">15-31 Aralık</th>
-            <th class="num">Kalan Dönem</th>
-          </tr>
-        </thead>
-        <tbody id="dec17Body"></tbody>
-      </table>
-      <div class="fark-note">
-        Genel dönem toplamı yukarıdaki özet tablosundadır. <b>Kalan Dönem</b> = Genel toplam − bu bölüm.
-      </div>
-    </div>
-  </details>
-
   <div class="card export-card">
     <div class="export-bar">
       <button type="button" class="btn-export btn-excel" id="btnExportExcel">
@@ -2089,7 +2128,7 @@
 
   // UYGULAMA SÜRÜMÜ: her yeni teslimde artırılır. build-apk.yml bu değeri okuyup
   // Android versionName'e yazar; versionCode ise GitHub çalıştırma numarasından otomatik artar.
-  const APP_VERSION = "2.1.0";
+  const APP_VERSION = "2.2.0";
 
   // 15-14 dönem sisteminde Aralık puantajının bittiği gün (Ocak ayı). Aralık: 15 Aralık - 14 Ocak.
   // Ocak puantajı bundan bir gün sonra (15 Ocak) başlar.
@@ -2376,11 +2415,11 @@
   // 20-08 gecesinin 24:00 sonrası kısmı resmi tatile denk geliyorsa (ertesi gün tatil) yine T2.
   function getCellBadge(date, shiftCode, fallback) {
     if (shiftCode === "08-20") {
-      return isHoliday(date) ? { text: "T1", hol: true } : { text: "C", hol: false };
+      return isHoliday(date) ? { text: "T1", hol: true, hours: "08-20" } : { text: "C", hol: false, hours: "08-20" };
     }
     if (shiftCode === "20-08") {
       const next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
-      return (isHoliday(date) || isHoliday(next)) ? { text: "T2", hol: true } : { text: "D", hol: false };
+      return (isHoliday(date) || isHoliday(next)) ? { text: "T2", hol: true, hours: "20-08" } : { text: "D", hol: false, hours: "20-08" };
     }
     return { text: fallback, hol: false };
   }
@@ -2802,7 +2841,7 @@
           ${multiMonth ? `<span class="cal-mon-name seg${segIdx}">${MONTHS_TR[date.getMonth()]}</span>` : ""}
         </div>
         ${hol ? `<div class="cal-hol-dot">${holName || "Tatil"}</div>` : ""}
-        <div class="cal-shift-badge${badge.hol ? " hol" : ""}">${badge.text}${(state.manualOverrides && state.manualOverrides[formatDateKey(date)]) ? "*" : ""}</div>
+        <div class="cal-shift-badge${badge.hol ? " hol" : ""}${badge.hours ? " two" : ""}">${badge.hours ? `<span class="bl">${badge.text}${(state.manualOverrides && state.manualOverrides[formatDateKey(date)]) ? "*" : ""}</span><span class="bh">${badge.hours}</span>` : `${badge.text}${(state.manualOverrides && state.manualOverrides[formatDateKey(date)]) ? "*" : ""}`}</div>
       `;
 
       cell.setAttribute("role", "button");
@@ -2963,6 +3002,8 @@
 
     card.hidden = false;
     document.getElementById("dec17Title").textContent = label;
+    document.getElementById("dec17ChipText").innerHTML =
+      `<b>${sub.length} günlük dönem:</b> ${esc(label)}<br>${fmtNum(f.totalDays)} gün • ${fmtNum(f.totalHours)} saat çalışma`;
     document.getElementById("dec17Badge").textContent = `${sub.length} gün`;
     document.getElementById("dec17ColHead").textContent = `${first.getDate()}-${last.getDate()} Aralık`;
     document.getElementById("dec17KpiDays").textContent = fmtNum(f.totalDays);
@@ -2981,7 +3022,7 @@
   }
 
   function renderFark(dates, totalSummary) {
-    const chip = document.getElementById("farkChip");
+    const chip = document.getElementById("farkCard");
     const card = document.getElementById("farkCard");
     const legend = document.getElementById("legendFark");
     const info = getFarkInfo(dates);
@@ -3795,10 +3836,6 @@
       }
     });
 
-    document.getElementById("farkChip").addEventListener("click", () => {
-      const card = document.getElementById("farkCard");
-      if (card && !card.hidden) card.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
 
     document.getElementById("btnViewCal").addEventListener("click", () => setViewMode("calendar"));
     document.getElementById("btnViewList").addEventListener("click", () => setViewMode("list"));
