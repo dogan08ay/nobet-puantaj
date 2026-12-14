@@ -1574,6 +1574,55 @@
   .cal-mchip.active b { color: #1d4ed8; }
   .cal-mhint { grid-column: 1 / -1; font-size: 0.66rem; color: #94a3b8; font-weight: 600; margin-top: -3px; }
 
+  /* =========================================================
+     v5
+     ========================================================= */
+  .app-ver { margin-left: 6px; font-size: 0.66rem; font-weight: 800; background: rgba(255,255,255,0.18); border-radius: 6px; padding: 2px 7px; }
+  .live-link b { color: #475569; }
+
+  /* Lejant: kaydırma yok, hepsi ana ekranda (3 sütun) */
+  .legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; overflow: visible; flex-wrap: wrap; }
+  .legend-item { min-width: 0; white-space: nowrap; font-size: 0.64rem; padding: 5px 6px; gap: 5px; border-radius: 9px; }
+  .legend-item .dot { width: 10px; height: 10px; border-radius: 3px; }
+  .legend-item[style*="display: flex"] { display: flex !important; }
+
+  /* Hafta sonu: farklı renkli çerçeve (tatil kırmızı çerçeve ile ayrılır) */
+  .cal-grid .cal-cell.is-weekend { border: 2px solid #eab308; box-shadow: none; }
+  .cal-grid .cal-cell.is-holiday { border: 2px solid #dc2626; }
+
+  /* Resmi tatil rozeti (T1 / T2) */
+  .cal-cell .cal-shift-badge.hol { background: #dc2626; color: #fff; }
+
+  /* Aralık: 15-31 Aralık (17 gün) açılır bölüm */
+  .dec17-card { background: #f8fbff; border: 1px solid #bfdbfe; padding: 0; }
+  .dec17-sum {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 15px;
+    cursor: pointer;
+    font-weight: 800;
+    font-size: 0.92rem;
+    color: #1e3a8a;
+  }
+  .dec17-sum::-webkit-details-marker { display: none; }
+  .dec17-ttl { flex: 1; min-width: 0; }
+  .dec17-badge { background: #1d4ed8; color: #fff; font-size: 0.68rem; padding: 3px 9px; border-radius: 99px; }
+  .dec17-arrow { color: #1d4ed8; font-size: 1rem; transition: transform 0.2s; }
+  .dec17-card[open] .dec17-arrow { transform: rotate(180deg); }
+  .dec17-body { padding: 0 15px 15px; }
+  .dec17-card .fark-kpi { border-color: #dbeafe; }
+  .dec17-card .fark-kpi b { color: #1d4ed8; }
+  .dec17-card .fark-kpi span { color: #475569; }
+  .dec17-card .cmp-table { border-color: #dbeafe; }
+  .dec17-card .cmp-table thead { background: #eff6ff; border-bottom-color: #dbeafe; }
+  .dec17-card .cmp-table th { color: #1e3a8a; }
+  .dec17-card .cmp-table td { border-bottom-color: #eff6ff; }
+  .dec17-card .cmp-table td.num.f { color: #1d4ed8; }
+  .dec17-card .cmp-table tbody tr:last-child td { background: #f8fbff; }
+  .dec17-card .fark-note { color: #475569; }
+
   @media print {
     body {
       background: #fff !important;
@@ -1653,6 +1702,7 @@
     <div class="drawer-title">
       <span>🗂️</span>
       <span>Arşiv, Yedek & Araçlar</span>
+      <span class="app-ver" id="appVersion"></span>
     </div>
     <button type="button" class="drawer-close" id="btnCloseDrawer">✕</button>
   </div>
@@ -1861,15 +1911,15 @@
   </button>
 
   <div class="legend">
-    <div class="legend-item"><span class="dot" style="background:#3b82f6;"></span>Gündüz</div>
-    <div class="legend-item"><span class="dot" style="background:#f97316;"></span>Akşam (16-24)</div>
-    <div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>Gece</div>
-    <div class="legend-item"><span class="dot" style="background:#fbbf24;"></span>Hafta Sonu</div>
-    <div class="legend-item"><span class="dot" style="background:#ef4444;"></span>Resmi Tatil</div>
+    <div class="legend-item"><span class="dot" style="background:#3b82f6;"></span>C · Gündüz</div>
+    <div class="legend-item"><span class="dot" style="background:#f97316;"></span>Akşam 16-24</div>
+    <div class="legend-item"><span class="dot" style="background:#4f46e5;"></span>D · Gece</div>
+    <div class="legend-item"><span class="dot" style="background:#fff;border:2px solid #eab308;"></span>Hafta Sonu</div>
+    <div class="legend-item"><span class="dot" style="background:#dc2626;"></span>T1-T2 Tatil</div>
     <div class="legend-item"><span class="dot" style="background:#14b8a6;"></span>İzin</div>
     <div class="legend-item"><span class="dot" style="background:#16a34a;"></span>Yıllık İzin</div>
     <div class="legend-item"><span class="dot" style="background:#e11d48;"></span>Rapor</div>
-    <div class="legend-item" id="legendFark" style="display:none;"><span class="dot" style="background:#f59e0b;"></span>14 Günlük Fark</div>
+    <div class="legend-item" id="legendFark" style="display:none;"><span class="dot" style="background:#f59e0b;"></span>14 Gün Fark</div>
   </div>
 
   <div class="calendar-card" id="calendarView">
@@ -1959,6 +2009,34 @@
     </div>
   </div>
 
+  <details class="card dec17-card" id="dec17Card" hidden>
+    <summary class="dec17-sum">
+      <span class="dec17-ttl">🎄 <span id="dec17Title">15 - 31 Aralık</span></span>
+      <span class="dec17-badge" id="dec17Badge">17 gün</span>
+      <span class="dec17-arrow">▾</span>
+    </summary>
+    <div class="dec17-body">
+      <div class="fark-kpis">
+        <div class="fark-kpi"><b id="dec17KpiDays">0</b><span>İşe Gelinen Gün</span></div>
+        <div class="fark-kpi"><b id="dec17KpiHours">0</b><span>Toplam Saat</span></div>
+        <div class="fark-kpi"><b id="dec17KpiNight">0</b><span>Gece Saati</span></div>
+      </div>
+      <table class="cmp-table">
+        <thead>
+          <tr>
+            <th>Kalem</th>
+            <th class="num" id="dec17ColHead">15-31 Aralık</th>
+            <th class="num">Kalan Dönem</th>
+          </tr>
+        </thead>
+        <tbody id="dec17Body"></tbody>
+      </table>
+      <div class="fark-note">
+        Genel dönem toplamı yukarıdaki özet tablosundadır. <b>Kalan Dönem</b> = Genel toplam − bu bölüm.
+      </div>
+    </div>
+  </details>
+
   <div class="card export-card">
     <div class="export-bar">
       <button type="button" class="btn-export btn-excel" id="btnExportExcel">
@@ -1977,6 +2055,7 @@
   </div>
 
   <div class="live-link">
+    Sürüm <b id="appVersionFooter"></b><br>
     Canlı Bağlantı: <a href="https://dogan08ay.github.io/nobet-puantaj/">https://dogan08ay.github.io/nobet-puantaj/</a>
   </div>
 </div>
@@ -2007,6 +2086,10 @@
   ];
   const DAYS_TR = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"];
   const DAYS_SHORT = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+
+  // UYGULAMA SÜRÜMÜ: her yeni teslimde artırılır. build-apk.yml bu değeri okuyup
+  // Android versionName'e yazar; versionCode ise GitHub çalıştırma numarasından otomatik artar.
+  const APP_VERSION = "2.1.0";
 
   // 15-14 dönem sisteminde Aralık puantajının bittiği gün (Ocak ayı). Aralık: 15 Aralık - 14 Ocak.
   // Ocak puantajı bundan bir gün sonra (15 Ocak) başlar.
@@ -2289,6 +2372,19 @@
   }
 
   // Seçili dönemin içindeki "14 günlük fark" penceresi (1-14 Ocak / 1-14 Temmuz)
+  // Takvim kutusu rozeti: 08-20 → C, 20-08 → D; resmi tatilde 08-20 → T1, 20-08 → T2.
+  // 20-08 gecesinin 24:00 sonrası kısmı resmi tatile denk geliyorsa (ertesi gün tatil) yine T2.
+  function getCellBadge(date, shiftCode, fallback) {
+    if (shiftCode === "08-20") {
+      return isHoliday(date) ? { text: "T1", hol: true } : { text: "C", hol: false };
+    }
+    if (shiftCode === "20-08") {
+      const next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+      return (isHoliday(date) || isHoliday(next)) ? { text: "T2", hol: true } : { text: "D", hol: false };
+    }
+    return { text: fallback, hol: false };
+  }
+
   function getFarkInfo(dates) {
     const sub = dates.filter(d => FARK_MONTHS.includes(d.getMonth()) && d.getDate() <= FARK_DAYS);
     if (!sub.length) return null;
@@ -2699,13 +2795,14 @@
       else if (shiftCode === "RAPOR") cell.classList.add("c-sick");
       else cell.classList.add("c-off");
 
+      const badge = getCellBadge(date, shiftCode, optObj.short);
       cell.innerHTML = `
         <div class="cal-top">
           <span class="cal-day-num">${date.getDate()}</span>
           ${multiMonth ? `<span class="cal-mon-name seg${segIdx}">${MONTHS_TR[date.getMonth()]}</span>` : ""}
         </div>
         ${hol ? `<div class="cal-hol-dot">${holName || "Tatil"}</div>` : ""}
-        <div class="cal-shift-badge">${optObj.short}${(state.manualOverrides && state.manualOverrides[formatDateKey(date)]) ? "*" : ""}</div>
+        <div class="cal-shift-badge${badge.hol ? " hol" : ""}">${badge.text}${(state.manualOverrides && state.manualOverrides[formatDateKey(date)]) ? "*" : ""}</div>
       `;
 
       cell.setAttribute("role", "button");
@@ -2847,6 +2944,33 @@
 
     updateHeaderPeriod(dates);
     renderFark(dates, s);
+    renderDec17(dates, s);
+  }
+
+  // Aralık ayına özel: 15 - 31 Aralık (17 gün) bölümü
+  function renderDec17(dates, totalSummary) {
+    const card = document.getElementById("dec17Card");
+    const sub = dates.filter(d => d.getMonth() === 11 && d.getDate() >= 15);
+    if (!sub.length) {
+      card.hidden = true;
+      return;
+    }
+    const first = sub[0];
+    const last = sub[sub.length - 1];
+    const f = computePeriodSummary(sub);
+    const rest = subtractSummary(totalSummary, f);
+    const label = `${first.getDate()} - ${last.getDate()} Aralık ${first.getFullYear()}`;
+
+    card.hidden = false;
+    document.getElementById("dec17Title").textContent = label;
+    document.getElementById("dec17Badge").textContent = `${sub.length} gün`;
+    document.getElementById("dec17ColHead").textContent = `${first.getDate()}-${last.getDate()} Aralık`;
+    document.getElementById("dec17KpiDays").textContent = fmtNum(f.totalDays);
+    document.getElementById("dec17KpiHours").textContent = fmtNum(f.totalHours);
+    document.getElementById("dec17KpiNight").textContent = fmtNum(f.totalNight);
+    document.getElementById("dec17Body").innerHTML = SUMMARY_ROWS.map(r =>
+      `<tr><td>${r[0]}</td><td class="num f">${fmtNum(f[r[1]])} ${r[2]}</td><td class="num">${fmtNum(rest[r[1]])} ${r[2]}</td></tr>`
+    ).join("");
   }
 
   function updateHeaderPeriod(dates) {
@@ -3657,6 +3781,9 @@
         toggleBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
       });
     }
+
+    document.getElementById("appVersion").textContent = "v" + APP_VERSION;
+    document.getElementById("appVersionFooter").textContent = APP_VERSION;
 
     document.getElementById("btnToday").addEventListener("click", () => {
       const c = getCurrentPeriodMonthYear(new Date());
