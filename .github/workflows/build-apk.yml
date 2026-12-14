@@ -37,6 +37,30 @@ jobs:
           npx cap init "Nobet Puantaj" "com.dogan08ay.nobetpuantaj" --web-dir=www
           npx cap add android
 
+      - name: Surum Numarasini Ayarla
+        run: |
+          VERSION_NAME=$(grep -oP 'APP_VERSION = "\K[^"]+' index.html | head -n1)
+          if [ -z "$VERSION_NAME" ]; then VERSION_NAME="1.0.0"; fi
+          VERSION_CODE=$(( ${{ github.run_number }} + 100 ))
+          echo "Surum adi: $VERSION_NAME | Surum kodu: $VERSION_CODE"
+          python3 - "$VERSION_NAME" "$VERSION_CODE" << 'EOF'
+          import os, re, sys
+          name, code = sys.argv[1], sys.argv[2]
+          path = "android/app/build.gradle"
+          if not os.path.exists(path):
+              path = "android/app/build.gradle.kts"
+          with open(path, "r", encoding="utf-8") as f:
+              s = f.read()
+          s, n1 = re.subn(r'(versionCode\s*=?\s*)\d+', lambda m: m.group(1) + code, s, count=1)
+          s, n2 = re.subn(r'(versionName\s*=?\s*)"[^"]*"', lambda m: m.group(1) + '"' + name + '"', s, count=1)
+          if n1 == 0 or n2 == 0:
+              raise SystemExit("versionCode/versionName build.gradle icinde bulunamadi!")
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(s)
+          print("Guncellendi:", path)
+          EOF
+          grep -n "versionCode\|versionName" android/app/build.gradle* || true
+
       - name: Android Uygulama Ikonlarini Guncelle
         run: |
           python3 - << 'EOF'
